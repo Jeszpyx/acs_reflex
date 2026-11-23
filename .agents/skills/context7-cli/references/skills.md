@@ -7,20 +7,19 @@ Manage AI coding skills from the Context7 registry. Skills are Markdown files th
 Install skills from any GitHub repository. Repository format is always `/owner/repo`.
 
 ```bash
-ctx7 skills install /anthropics/skills           # Interactive — pick from a list
-ctx7 skills install /anthropics/skills pdf        # Install a specific skill by name
-ctx7 skills install /anthropics/skills --all      # Install everything without prompting
+ctx7 skills install /prisma/skills           # Interactive — pick from a list
+ctx7 skills install /prisma/skills prisma-cli        # Install a specific skill by name
+ctx7 skills install /prisma/skills --all      # Install everything without prompting
 ```
 
 Target a specific IDE with a flag:
 ```bash
-ctx7 skills install /anthropics/skills pdf --claude     # Claude Code only
-ctx7 skills install /anthropics/skills pdf --cursor     # Cursor only
-ctx7 skills install /anthropics/skills pdf --universal  # Universal (.agents/skills/)
-ctx7 skills install /anthropics/skills --all --global   # All skills, global install
+ctx7 skills install /prisma/skills prisma-cli --cursor     # Cursor only
+ctx7 skills install /prisma/skills prisma-cli --universal  # Universal (.agents/skills/)
+ctx7 skills install /prisma/skills --all --global   # All skills, global install
 ```
 
-Alias: `ctx7 si /anthropics/skills pdf`
+Alias: `ctx7 si /prisma/skills prisma-cli`
 
 ## Search
 
@@ -41,7 +40,7 @@ Auto-detects your project dependencies and recommends relevant skills from the r
 ```bash
 ctx7 skills suggest           # Scan current project, install to project
 ctx7 skills suggest --global  # Install suggestions globally
-ctx7 skills suggest --claude  # Target Claude Code only
+ctx7 skills suggest --universal  # Target .agents/skills/ only
 ```
 
 Reads `package.json`, `requirements.txt`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `Gemfile`. Falls back to suggesting `ctx7 skills search` if no dependencies are detected.
@@ -54,7 +53,7 @@ Generate a custom skill tailored to your stack using AI. **Requires login.**
 
 ```bash
 ctx7 skills generate
-ctx7 skills generate --claude   # Install directly to Claude Code
+ctx7 skills generate --universal   # Install directly to .agents/skills/
 ctx7 skills generate --global   # Install to global skills
 ```
 
@@ -75,9 +74,9 @@ Show all installed skills for the current project or globally.
 
 ```bash
 ctx7 skills list                  # Current project (all detected IDEs)
-ctx7 skills list --claude         # Claude Code only
+ctx7 skills list --universal      # .agents/skills/ only
 ctx7 skills list --global         # Global skills
-ctx7 skills list --global --claude # Global Claude Code skills
+ctx7 skills list --global --universal # Global ~/.agents/skills/
 ```
 
 ## Remove
@@ -85,9 +84,9 @@ ctx7 skills list --global --claude # Global Claude Code skills
 Uninstall a skill by name.
 
 ```bash
-ctx7 skills remove pdf
-ctx7 skills remove pdf --claude   # From Claude Code only
-ctx7 skills remove pdf --global   # From global skills
+ctx7 skills remove prisma-cli
+ctx7 skills remove prisma-cli --universal   # From .agents/skills/ only
+ctx7 skills remove prisma-cli --global   # From global skills
 ```
 
 Aliases: `ctx7 skills rm`, `ctx7 skills delete`
@@ -97,7 +96,7 @@ Aliases: `ctx7 skills rm`, `ctx7 skills delete`
 Browse all skills in a repository without installing — useful for previewing what's available.
 
 ```bash
-ctx7 skills info /anthropics/skills
+ctx7 skills info /prisma/skills
 ```
 
 Output shows each skill name, description, and URL, plus quick install commands.
@@ -109,7 +108,6 @@ All skills commands accept these flags to target a specific AI coding assistant:
 | Flag | Directory | Used by |
 |------|-----------|---------|
 | `--universal` | `.agents/skills/` | Amp, Codex, Gemini CLI, OpenCode, GitHub Copilot |
-| `--claude` | `.claude/skills/` | Claude Code |
 | `--cursor` | `.cursor/skills/` | Cursor |
 | `--antigravity` | `.agent/skills/` | Antigravity |
 

@@ -5,7 +5,7 @@
 - SIP/1 → recon PC, account 1001, expires 15: 200 XML (application/xml) statusCode=1 subStatusCode=ok
 - phone book (0 records before): room 5 → 5005: 200 JSON (application/json) statusCode=1 subStatusCode=ok; new record id 10010110005
 - subscribe: HTTP 200, 401 round trips 1, content-type `multipart/mixed; boundary=MIME_boundary`
-- stopped by stop file C:/Users/Hleb/AppData/Local/Temp/claude/d--acs-reflex/dc13f0ce-8bc8-4b94-bf78-1405baa5b840/scratchpad/stop at 106.7 s
+- stopped by stop file C:/Users/Hleb/AppData/Local/Temp/acs-reflex/sip-probe/stop at 106.7 s
 - phone book record 10010110005 deleted: 200 JSON (application/json) statusCode=1 subStatusCode=ok
 - SIP/1 restored: 200 XML (application/xml) statusCode=1 subStatusCode=ok
 - check SIP/1: enabled false, same as before: true

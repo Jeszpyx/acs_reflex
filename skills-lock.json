@@ -5,7 +5,7 @@
       "source": "upstash/context7",
       "sourceType": "github",
       "skillPath": "skills/context7-cli/SKILL.md",
-      "computedHash": "5244306f18a412922be7718a35e265bbd65e6700424d21f048fdee48369ae9e9"
+      "computedHash": "384d4da2024afb08b78788f4b6666b57cdcadc7f5137642819e8bc61f34fbbcf"
     },
     "nestjs-best-practices": {
       "source": "kadajett/agent-nestjs-skills",
@@ -17,7 +17,7 @@
       "source": "prisma/skills",
       "sourceType": "github",
       "skillPath": "prisma-cli/SKILL.md",
-      "computedHash": "b92e55aef78f6796d81433c44738a6733211a04c16e65cbad6d42c5f71092aab"
+      "computedHash": "e336db8c876a8cbdb91e99dc450a6c3f2a7a40d1df75f6dc3ed2eda4b1ffb5ba"
     },
     "prisma-client-api": {
       "source": "prisma/skills",
