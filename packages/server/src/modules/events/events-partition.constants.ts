@@ -3,7 +3,7 @@ export const EVENTS_PARTITION_MAINTENANCE_INTERVAL_MS = 'EVENTS_PARTITION_MAINTE
 
 /**
  * Раз в сутки, не чаще: создание/удаление партиций — DDL, а не обычный
- * запрос (CLAUDE.md, «Целевое железо» — операции с записью на SD дороги,
+ * запрос (AGENTS.md, «Целевое железо» — операции с записью на SD дороги,
  * DDL к тому же блокирует каталог). Партиций создаётся с запасом
  * (см. EVENTS_PARTITION_LOOKAHEAD_MONTHS) именно чтобы раз в сутки было
  * достаточно часто.

@@ -38,7 +38,7 @@
 ## Тексты
 
 `UI_MESSAGES.devices.catalog.*` (`modelLabel`, `modelHint`, `columnModel`, `unknownModel`, `modelCheckNote(expected,
-actual)`) и `UI_MESSAGES.devices.vendors`. Проверка `\p{Cyrillic}` из CLAUDE.md — пусто.
+actual)`) и `UI_MESSAGES.devices.vendors`. Проверка `\p{Cyrillic}` из AGENTS.md — пусто.
 
 ## Проверка
 

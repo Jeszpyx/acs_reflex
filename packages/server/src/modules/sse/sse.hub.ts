@@ -47,7 +47,7 @@ export interface SseConnection {
  *
  * Тип события, идентификаторы затронутых сущностей и — для уведомления на
  * вкладке — оператор и строка журнала (`SseFrameData`, шаг 194). Клиент в
- * ответ вызывает invalidateQueries (запрет на setQueryData в CLAUDE.md), сами
+ * ответ вызывает invalidateQueries (запрет на setQueryData в AGENTS.md), сами
  * данные он перечитывает. `id` — идентификатор записи `event_outbox`: на нём
  * строится Last-Event-ID (шаг 40).
  */

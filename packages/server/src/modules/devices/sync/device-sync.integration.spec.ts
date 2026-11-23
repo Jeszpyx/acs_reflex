@@ -11,7 +11,7 @@ import { grantDeviceAccess } from '../../../testing/access-grants';
 
 /**
  * Step 106: sync state tables and the template number allocator on a real
- * database. Each integrity rule is a separate named test (CLAUDE.md, «Тесты»).
+ * database. Each integrity rule is a separate named test (AGENTS.md, «Тесты»).
  */
 describe('Состояние синхронизации и шаблоны', () => {
   let database: IsolatedPrisma;

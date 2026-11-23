@@ -47,4 +47,4 @@ export class InvalidationBatcher {
 ## Документация
 
 `docs/modules/journal-sse.md` — абзац «Клиент» (пачка, скрытая вкладка, срочные ключи, `useSseFrames`).
-CLAUDE.md, «Клиент», строка про SSE — без изменений по смыслу (всё ещё только `invalidateQueries`).
+AGENTS.md, «Клиент», строка про SSE — без изменений по смыслу (всё ещё только `invalidateQueries`).

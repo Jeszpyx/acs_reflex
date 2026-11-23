@@ -53,7 +53,7 @@ export function createTestAppConfig(
     photoStorageDir: join(tmpdir(), 'reflex-test-photos'),
     photoXAccelPrefix: null,
     // Фоновая работа с устройствами в тестах выключена: тест зовёт runOnce() сам
-    // и поднимает своё фейковое устройство (CLAUDE.md, «Устройства», п. 9).
+    // и поднимает своё фейковое устройство (AGENTS.md, «Устройства», п. 9).
     deviceWorkersEnabled: false,
     deviceDebug: false,
     // Не зависеть от systemd машины, где идут тесты; тест ClockTrust задаёт режим сам.

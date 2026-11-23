@@ -1,7 +1,7 @@
 /**
  * The full `device_capabilities` row (step 94): read on every connect when the
  * firmware changed or the row is missing, and stored — sync, events, time and
- * door settings take limits from it, not from constants (CLAUDE.md,
+ * door settings take limits from it, not from constants (AGENTS.md,
  * «Устройства», п. 5).
  *
  * Every field is `null` when the terminal did not report it; the code that

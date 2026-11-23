@@ -160,7 +160,7 @@ export interface BulkPersonaUpdate {
 }
 
 /**
- * Единственная дверь в таблицу `personas` (CLAUDE.md, «Мягко удалённые
+ * Единственная дверь в таблицу `personas` (AGENTS.md, «Мягко удалённые
  * персоны фильтруются только в репозитории»).
  *
  * Каждый метод чтения фильтрует `deletedAt: null`, если в названии явно
@@ -511,7 +511,7 @@ export class PersonasRepository {
    *   and «no middle name, valid from D» would hash as «no middle name, valid
    *   until D»;
    * - the pin by `persona_pins.set_at` (renewed on every change of the pin),
-   *   nothing derived from the pin itself (CLAUDE.md, ban №6);
+   *   nothing derived from the pin itself (AGENTS.md, ban №6);
    * - the payload version is in the user AND the cards hash, the face profile
    *   version in the face key only (ADR-0018, item 11);
    * - every parameter has an explicit cast, or Postgres cannot infer its type.

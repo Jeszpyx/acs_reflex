@@ -168,7 +168,7 @@ gpasswd -d "$APP_USER" docker 2>/dev/null || true
 
 echo
 echo "== 5. Bun $BUN_VERSION =="
-# Версия зафиксирована, как и зависимости (CLAUDE.md): без версии установщик
+# Версия зафиксирована, как и зависимости (AGENTS.md): без версии установщик
 # поставил бы последнюю, и партии разъехались бы.
 if [[ "$(/usr/local/bin/bun --version 2>/dev/null || true)" != "$BUN_VERSION" ]]; then
   curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr/local bash -s "bun-v$BUN_VERSION"

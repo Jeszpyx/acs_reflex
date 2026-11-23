@@ -184,7 +184,7 @@ export class UsersService {
       await this.repository.deleteSessions(tx, id);
 
       // Факт смены пароля фиксируется без самого пароля и без хэша
-      // (запрет №6 в CLAUDE.md).
+      // (запрет №6 в AGENTS.md).
       await this.audit.write(tx, {
         type: 'user.passwordChanged',
         actor,

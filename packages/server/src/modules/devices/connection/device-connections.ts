@@ -105,7 +105,7 @@ type Blocked = { state: DeviceConnectionState; error: StatusError | null };
  * The state lives in memory; the database gets only transitions that must
  * survive a restart: the password refusal, the quarantine, the downtime
  * already written to the journal. Every exchange with the device goes through
- * its lane (CLAUDE.md, «Устройства», п. 2) and happens outside a transaction
+ * its lane (AGENTS.md, «Устройства», п. 2) and happens outside a transaction
  * (п. 4).
  */
 @Injectable()

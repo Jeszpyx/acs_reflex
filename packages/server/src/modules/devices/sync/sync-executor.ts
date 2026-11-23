@@ -159,7 +159,7 @@ class RoundRun {
  * - Data are read when sent, not when planned — the plan holds only ids and
  *   hashes. Data newer than the plan's hash are recorded under the older hash
  *   and simply written once more by the next round.
- * - Nothing of the terminal inside a transaction (CLAUDE.md, «Устройства»,
+ * - Nothing of the terminal inside a transaction (AGENTS.md, «Устройства»,
  *   п. 4): the preparation commits before the first request; what was applied
  *   is recorded after the requests, in batches of `appliedBatchSize` rows.
  *   A crash in between loses records, not correctness: the next round writes
@@ -217,7 +217,7 @@ export class DeviceSyncExecutor implements DeviceSyncRunner {
       ? driverLimits(device.capabilities)
       : { limits: null, missing: ['UserInfo', 'UserRightPlanTemplate'] };
     if (limits.limits === null) {
-      // No guessing (CLAUDE.md, «Устройства», п. 10): a guessed delete list
+      // No guessing (AGENTS.md, «Устройства», п. 10): a guessed delete list
       // or template range is refused by the terminal, or worse, accepted.
       const error = new AppException('device.unsupported', { name: device.name, deviceId: device.id, features: limits.missing.join(', ') });
       this.finish(state, device.id, { errors: [error], deferred: state.status.deferred });

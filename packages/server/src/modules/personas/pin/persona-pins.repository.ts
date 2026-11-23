@@ -12,7 +12,7 @@ const PIN_SLOT = 1;
  *
  * Сюда никогда не приходит сам пин — только шифртекст, отпечаток ключа и
  * HMAC. Иначе при ошибке Prisma аргументы запроса с пином могли бы оказаться
- * в логе (запрет №6 в CLAUDE.md).
+ * в логе (запрет №6 в AGENTS.md).
  */
 @Injectable()
 export class PersonaPinsRepository {

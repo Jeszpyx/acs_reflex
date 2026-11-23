@@ -12,7 +12,7 @@ import { DevicesRepository } from './devices.repository';
 
 /**
  * Step 90: the device model on a real database. Each integrity rule of the
- * migration is a separate named test (CLAUDE.md, «Тесты»).
+ * migration is a separate named test (AGENTS.md, «Тесты»).
  */
 describe('Устройство: подключение и секреты — правила целостности', () => {
   let database: IsolatedPrisma;

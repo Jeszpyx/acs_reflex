@@ -37,7 +37,7 @@ import { sameSettings } from '../settings/settings-support';
  * reaches its terminal before adoption (step 116) — then the runtime holds
  * the terminal to the copied settings (DeviceTerminalSettings) and the sync
  * uploads the people of the copied access groups. No device call here
- * (CLAUDE.md, «Устройства», пп. 3, 4).
+ * (AGENTS.md, «Устройства», пп. 3, 4).
  *
  * `accessGroups` — «the same zone and groups» (ADR-0026): the copy takes the
  * source's placement, so the groups of «all doors of the zone» let in through it

@@ -5,7 +5,7 @@
  * (`RightPlan`, `password`, cards, face) around them.
  *
  * Every limit is a parameter, not a constant: it comes from
- * `device_capabilities` (CLAUDE.md, «Устройства», item 5). A NULL capability
+ * `device_capabilities` (AGENTS.md, «Устройства», item 5). A NULL capability
  * is the caller's decision, not this module's.
  *
  * Anything the terminal would refuse must not be produced here: its refusal

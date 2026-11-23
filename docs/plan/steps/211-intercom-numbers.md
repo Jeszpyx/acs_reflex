@@ -22,7 +22,7 @@
 | `intercom_settings` | `id smallint` (CHECK `= 1`), `center_number_id uuid null` | FK `SetNull` |
 | `intercom_device_settings` | `device_id` PK, `center_number_id uuid null` | FK устройства `Cascade`, номера `SetNull`; строки нет — общая настройка |
 
-- Лимит адресатов — колонка `slot` + CHECK + unique (CLAUDE.md: не `COUNT` в коде). 16 — с запасом: звонок у 16
+- Лимит адресатов — колонка `slot` + CHECK + unique (AGENTS.md: не `COUNT` в коде). 16 — с запасом: звонок у 16
   браузеров ещё дёшев.
 - `number` — строка, не число: `05` и `5` — разные номера терминала (уточнит разведка 210, С9; если терминал их не
   различает — CHECK `number !~ '^0[0-9]'` и тест).

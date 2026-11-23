@@ -2,7 +2,7 @@
 
 > Этот файл — **план**: принятые решения с обоснованиями, фазы, сценарии приёмки, риски, обязательства.
 > Текущее устройство системы — [docs/ARCHITECTURE.md](../ARCHITECTURE.md) и [docs/modules/](../modules/);
-> правила кода — [/CLAUDE.md](../../CLAUDE.md) и [docs/PATTERNS.md](../PATTERNS.md).
+> правила кода — [/AGENTS.md](../../AGENTS.md) и [docs/PATTERNS.md](../PATTERNS.md).
 > Статус — [PROGRESS.md](PROGRESS.md), задания шагов 1–78 — [steps/](steps/), этапа 2 — [stage2-devices.md](stage2-devices.md#шаги).
 
 ## Контекст
@@ -15,7 +15,7 @@
 
 ## Жёсткие требования
 
-Запреты и их причины — [CLAUDE.md, «Запреты»](../../CLAUDE.md#запреты); стек и версии —
+Запреты и их причины — [AGENTS.md, «Запреты»](../../AGENTS.md#запреты); стек и версии —
 [ARCHITECTURE, «Стек»](../ARCHITECTURE.md#стек).
 
 ## Принятые решения
@@ -138,7 +138,7 @@ Soft-delete через `deletedAt`, фильтрация **только чере
 
 Описаны по текущему коду:
 
-- контракт ошибок — [CLAUDE.md, «Ошибки»](../../CLAUDE.md#ошибки), [PATTERNS, «Ошибки»](../PATTERNS.md#ошибки);
+- контракт ошибок — [AGENTS.md, «Ошибки»](../../AGENTS.md#ошибки), [PATTERNS, «Ошибки»](../PATTERNS.md#ошибки);
 - журнал, доменные события, `withDomainEvents`, SSE — [modules/journal-sse.md](../modules/journal-sse.md),
   [DATA_FLOW §1](../DATA_FLOW.md#1-действие-оператора--журнал--живое-обновление-ui), ADR-0006, 0007, 0013, 0020, 0023;
 - лицензия и HWID — [modules/license.md](../modules/license.md), [licensing.md](../licensing.md).

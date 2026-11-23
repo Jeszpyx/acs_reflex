@@ -286,7 +286,7 @@ export class DeviceCaptureService {
 }
 
 /**
- * From capabilities only (CLAUDE.md, «Устройства», п. 5); unknown is "no" —
+ * From capabilities only (AGENTS.md, «Устройства», п. 5); unknown is "no" —
  * the terminal is not tried on a guess (п. 10).
  */
 function supports(device: RuntimeDevice, kind: CaptureKind): boolean {

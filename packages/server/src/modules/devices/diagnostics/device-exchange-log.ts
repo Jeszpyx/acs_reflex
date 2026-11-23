@@ -42,7 +42,7 @@ type Entry = {
  * What the device's exchanges looked like — response time and the latest
  * errors (step 125; plan, «Права, аудит, SSE, health»: «время ответа,
  * последние ошибки кольцом»). Memory only: a line per exchange in the
- * database or a file would wear the SD out (CLAUDE.md, «Целевое железо»).
+ * database or a file would wear the SD out (AGENTS.md, «Целевое железо»).
  *
  * Fed by every client DeviceClients builds for the device (lane, stream,
  * door). Not by the operator's probe and not by the IP change's look at

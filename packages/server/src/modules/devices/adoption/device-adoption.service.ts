@@ -91,7 +91,7 @@ type TerminalPeople = {
  *    starts the full sync (sync-scope).
  *
  * Every exchange goes through the device's lane and outside the transaction
- * (CLAUDE.md, «Устройства», п. 2, 4). The terminal work is idempotent: a
+ * (AGENTS.md, «Устройства», п. 2, 4). The terminal work is idempotent: a
  * failure half way leaves the device `new`, the operator inspects and adopts
  * again.
  */
@@ -265,7 +265,7 @@ export class DeviceAdoptionService {
       throw new AppException('device.notOnline', params);
     }
 
-    // No guessing (CLAUDE.md, «Устройства», п. 10): the sync would refuse such
+    // No guessing (AGENTS.md, «Устройства», п. 10): the sync would refuse such
     // a terminal too — adopting it would wipe it for nothing. The name limit
     // is also what tells our own people from strangers.
     const limits = driverLimits(device.capabilities);

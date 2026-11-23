@@ -72,7 +72,7 @@ Integration на реальной БД (Prisma не мокать, откат т�
 
 e2e — по образцу [`auth.controller.e2e.spec.ts`](../../../packages/server/src/modules/auth/auth.controller.e2e.spec.ts): каждый эндпоинт отвечает 403 без нужного права.
 
-Помни про ловушку с `PrismaPromise` в `.rejects` (CLAUDE.md, «Известные ловушки»).
+Помни про ловушку с `PrismaPromise` в `.rejects` (AGENTS.md, «Известные ловушки»).
 
 ## Ограничения
 

@@ -118,7 +118,7 @@ export function wantedSettingsOf(device: SupervisedDevice): WantedTerminalSettin
  *
  * A changed setting reaches the terminal on the next tick: the supervisor
  * reads the settings with the devices, the target here includes them. No
- * call from the service (CLAUDE.md, «Устройства», п. 3). The SIP account is
+ * call from the service (AGENTS.md, «Устройства», п. 3). The SIP account is
  * created here — encrypted before the insert — and the terminal write stays
  * outside that insert.
  *

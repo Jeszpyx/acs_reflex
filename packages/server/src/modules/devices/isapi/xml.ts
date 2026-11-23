@@ -58,7 +58,7 @@ export type XmlErrorReason =
 /**
  * Parse or build failure. The message is for the developer and never quotes
  * the input: a device body may carry a pin (`UserInfo/Search`) or a
- * `superPassword` (`Door/param`) — CLAUDE.md, «Устройства», п. 1. Only the
+ * `superPassword` (`Door/param`) — AGENTS.md, «Устройства», п. 1. Only the
  * reason and the offset are reported.
  */
 export class XmlError extends Error {

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'bun:test';
 
 /**
- * История изменений неизменяема (шаг 71, как events — запрет №4 в CLAUDE.md):
+ * История изменений неизменяема (шаг 71, как events — запрет №4 в AGENTS.md):
  * из кода приложения по persona_changes — только INSERT.
  *
  * Обходит все .ts-файлы сервера (кроме *.spec.ts и src/testing/) и ищет

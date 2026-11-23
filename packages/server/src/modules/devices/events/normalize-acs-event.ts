@@ -19,7 +19,7 @@ export const ACS_EVENT_FUTURE_TOLERANCE_MS = 5 * 60_000;
 
 /**
  * Upper bounds for the text columns. Not device limits (those are for what
- * WE send — CLAUDE.md, «Устройства», item 5): a guard against a broken or
+ * WE send — AGENTS.md, «Устройства», item 5): a guard against a broken or
  * hostile response writing kilobytes into a table that keeps every row
  * forever, on an SD card. Each is above what ISAPI declares for the field
  * (recon events/acsEvent-capabilities.json: cardNo 20, employeeNo 32,

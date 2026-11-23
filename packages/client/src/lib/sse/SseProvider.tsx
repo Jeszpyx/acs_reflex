@@ -76,7 +76,7 @@ const STREAM_EVENT_TYPES = ALL_EVENT_TYPES.filter((type) => !type.startsWith('ss
  * после переподключения без id — сброс всего кэша. Кадры с данными получают
  * подписчики `useSseFrames`. `setQueryData` здесь не используется никогда:
  * серверную фильтрацию, сортировку и пагинацию на клиенте не воспроизвести
- * (см. CLAUDE.md).
+ * (см. AGENTS.md).
  *
  * Watchdog тишины (ADR-0007): при жёсткой остановке сервера (падение
  * процесса, а не graceful shutdown) браузерный `EventSource` не замечает

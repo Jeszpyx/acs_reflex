@@ -218,7 +218,7 @@ export class DeviceClocks {
       };
 
       if (entry.skewMs === null) {
-        // Nothing to compare: do not write a clock we cannot read back (CLAUDE.md,
+        // Nothing to compare: do not write a clock we cannot read back (AGENTS.md,
         // «Устройства», п. 10 — odd behaviour is not guessed at).
         entry.outcome = 'failed';
         entry.error = { code: 'device.badResponse', params: { name: device.name, deviceId: device.id } };

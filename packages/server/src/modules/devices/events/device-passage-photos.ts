@@ -95,7 +95,7 @@ export type DevicePassagePhotosStatus = {
  *   retention changes (step 232), not by this tick.
  *
  * Every exchange goes through the device's lane at the `settings` priority
- * and outside a transaction (CLAUDE.md, «Устройства», п. 2, 4). No database:
+ * and outside a transaction (AGENTS.md, «Устройства», п. 2, 4). No database:
  * the switch comes with the runtime devices of the tick.
  */
 @Injectable()

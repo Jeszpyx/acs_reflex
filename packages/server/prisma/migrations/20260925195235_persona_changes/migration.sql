@@ -43,7 +43,7 @@ ALTER TABLE "persona_changes" ADD CONSTRAINT "persona_changes_persona_id_fkey" F
 -- AddForeignKey
 ALTER TABLE "persona_changes" ADD CONSTRAINT "persona_changes_actor_user_id_fkey" FOREIGN KEY ("actor_user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
--- Пин-код не попадает в историю ни в каком виде (запрет №6 в CLAUDE.md):
+-- Пин-код не попадает в историю ни в каком виде (запрет №6 в AGENTS.md):
 -- у записей о пине значения нет и быть не может.
 ALTER TABLE "persona_changes" ADD CONSTRAINT "persona_changes_pin_without_value"
   CHECK ("type" NOT IN ('persona.pinSet', 'persona.pinCleared') OR "identifier_value" IS NULL);

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'bun:test';
 
 /**
- * Проверяет правило CLAUDE.md: «Мягко удалённые персоны (deletedAt)
+ * Проверяет правило AGENTS.md: «Мягко удалённые персоны (deletedAt)
  * фильтруются только в репозитории. Прямой prisma.persona.findMany вне
  * репозитория — ошибка ревью.»
  *

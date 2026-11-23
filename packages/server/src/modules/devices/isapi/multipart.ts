@@ -101,7 +101,7 @@ export type MultipartErrorReason = 'boundary' | 'noDelimiter' | 'headersTooLarge
 
 /**
  * The message never quotes the input: a stream part is a device body and a
- * body may carry a pin (CLAUDE.md, «Устройства», п. 1). Reason and offset only.
+ * body may carry a pin (AGENTS.md, «Устройства», п. 1). Reason and offset only.
  */
 export class MultipartError extends Error {
   constructor(

@@ -7,7 +7,7 @@ import type { TelegramClient } from './telegram-client';
 
 /**
  * DI-токен: опрашивать ли бота в фоне. В тестах выключено, как работа с
- * устройствами (CLAUDE.md, «Устройства», п. 9); тест включает явно:
+ * устройствами (AGENTS.md, «Устройства», п. 9); тест включает явно:
  * `overrideProvider(TELEGRAM_POLLING_ENABLED).useValue(true)`.
  */
 export const TELEGRAM_POLLING_ENABLED = Symbol('TELEGRAM_POLLING_ENABLED');

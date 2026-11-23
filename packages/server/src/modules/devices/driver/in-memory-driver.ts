@@ -19,7 +19,7 @@ import type { DriverLimits } from './driver-limits';
  * state is what the terminal would hold after the calls.
  *
  * The pin is not kept: only whether one was set. Even in a test double a pin
- * has nowhere to be (CLAUDE.md, ban №6).
+ * has nowhere to be (AGENTS.md, ban №6).
  *
  * Cards (step 113) are unique per terminal, as the terminal keeps them: a card
  * held by another person is the `conflict` IsapiDriver makes of the terminal's

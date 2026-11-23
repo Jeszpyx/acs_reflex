@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
  *
  * Output is collected, never printed: a failed test shows it on request
  * (`output`), and the device layer logs no bodies or passwords anyway
- * (CLAUDE.md, «Устройства», п. 1).
+ * (AGENTS.md, «Устройства», п. 1).
  */
 export class ServerProcess {
   private readonly lines: string[] = [];

@@ -115,7 +115,7 @@ export class PhotoVerdicts {
     });
 
     for (const sha256 of new Set(released)) await this.files.release(sha256);
-    // Ids and counts only (CLAUDE.md, «Устройства», п. 1): no names, no bodies.
+    // Ids and counts only (AGENTS.md, «Устройства», п. 1): no names, no bodies.
     if (written > 0) {
       this.logger.log(`Device ${device.id} refused ${written} photo(s): ${released.length} deleted, the rest marked`);
     }

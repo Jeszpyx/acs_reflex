@@ -4,7 +4,7 @@
  * Generated per test process instead of committing a key: `*.pem`/`*.key` are
  * gitignored as secrets, and a private key in the repository — even a test
  * one — would be flagged by any secret scanner. There is no library for it
- * (rule 2 of CLAUDE.md), and node:crypto has no X.509 builder, so the
+ * (rule 2 of AGENTS.md), and node:crypto has no X.509 builder, so the
  * certificate is encoded here by hand: a minimal DER writer for the handful
  * of types an X.509 v3 certificate needs, EC P-256 key, ECDSA-SHA256 signature.
  *

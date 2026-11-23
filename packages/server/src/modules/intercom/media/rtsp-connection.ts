@@ -12,7 +12,7 @@ import type { Socket } from 'bun';
  * - `unsupported` — в SDP нет трека H.264.
  *
  * Ни в одной ошибке нет тел, заголовка `Authorization`, пароля и адреса —
- * только метод, статус и id устройства (CLAUDE.md, «Устройства», п. 1).
+ * только метод, статус и id устройства (AGENTS.md, «Устройства», п. 1).
  */
 export type RtspErrorKind = 'connect' | 'timeout' | 'closed' | 'protocol' | 'status' | 'auth' | 'unsupported';
 

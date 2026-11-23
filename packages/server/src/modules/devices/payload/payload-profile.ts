@@ -2,7 +2,7 @@ import type { DeviceCapabilitiesRow } from '../connection/device-capabilities';
 
 /**
  * The device limits the `UserInfo` builder depends on (step 107). They come
- * from `device_capabilities` (CLAUDE.md, «Устройства», item 5); the same
+ * from `device_capabilities` (AGENTS.md, «Устройства», item 5); the same
  * persona gives another body on a device with another name limit, so the
  * limits are part of the reconciliation hash — as `payloadProfileKey`.
  */
@@ -21,7 +21,7 @@ export type PayloadProfileResult =
   | { readonly profile: null; readonly missing: readonly string[] };
 
 /**
- * No guessing for a limit the terminal did not report (CLAUDE.md, «Устройства»,
+ * No guessing for a limit the terminal did not report (AGENTS.md, «Устройства»,
  * item 10): a guessed name limit either cuts names needlessly or makes the
  * terminal refuse with a bare `badJsonContent` (ADR-0011, item 6). Such a
  * device gets nobody — `missing` names the capability fields for the

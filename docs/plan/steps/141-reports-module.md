@@ -127,7 +127,7 @@ export const reportQuerySchema = z.object({
 
 `REPORT_MESSAGES`: названия и описания отчётов по `ReportType`, заголовки колонок, подписи показателей, примечания,
 функции с подстановкой (`periodLine(from, to)`, `passagesCount(n)` со склонением). Сервер собирает `ReportResult`
-**только** из этого словаря — русских строк в `modules/reports` нет (проверка кириллицы из CLAUDE.md распространи
+**только** из этого словаря — русских строк в `modules/reports` нет (проверка кириллицы из AGENTS.md распространи
 на `packages/server/src/modules/reports`).
 
 ## 2. Сервер: `packages/server/src/modules/reports/`
@@ -164,7 +164,7 @@ sql/effective-passages.sql.ts   (шаг 140)
 - **Транзакция чтения** (`ReportsService.run`): `this.prisma.$transaction(async (tx) => { … }, { timeout: 35_000,
   maxWait: 5_000 })`, первыми запросами — `SET TRANSACTION READ ONLY` и `SET LOCAL statement_timeout = '30s'`.
   Отмена по таймауту (код Postgres `57014`) → `AppException('reports.timeout')`. Аудита нет — `withDomainEvents`
-  не нужен (CLAUDE.md разрешает прямой `$transaction` без `audit.write`).
+  не нужен (AGENTS.md разрешает прямой `$transaction` без `audit.write`).
 - **Лимитер** (`ReportLimiter`): одновременно 1 отчёт, ждут ещё 2, третий ждущий — `reports.busy` (503). Возьми
   `Semaphore` из `modules/devices/runtime/semaphore.ts` как есть (перенос в `common/` — не в этом шаге). Unit-тест на
   лимитер.

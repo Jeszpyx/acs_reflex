@@ -8,7 +8,7 @@
 «проверь связь и отправь сейчас», не дожидаясь паузы.
 
 Прочитай: [ADR-0035](../../adr/0035-durable-notification-delivery.md), п. 8; шаг 187;
-`delivery/notification-log.controller.ts` (образец контроллера); CLAUDE.md, «Сервер» — объявление доступа;
+`delivery/notification-log.controller.ts` (образец контроллера); AGENTS.md, «Сервер» — объявление доступа;
 `modules/license/allow-in-restricted-mode.decorator.ts` и пример в `auth.controller.ts`.
 
 ## 1. Тип — `shared/src/notifications/delivery.ts`

@@ -34,7 +34,7 @@ const UNKNOWN_CARD = { major: 0x5, minor: 0x09 } as const;
  * `device_event_cursors` and the terminal events in the journal `events`
  * (step 100; ADR-0016, ADR-0023).
  *
- * The journal is written by INSERT only (CLAUDE.md, «Устройства», п. 6):
+ * The journal is written by INSERT only (AGENTS.md, «Устройства», п. 6):
  * there is no method here that could change or delete a row.
  *
  * Cursor moves are conditional updates on the position the caller read

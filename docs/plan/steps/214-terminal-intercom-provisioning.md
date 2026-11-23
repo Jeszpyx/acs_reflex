@@ -23,7 +23,7 @@
 ## 2. SIP-учётка и `callPriority` — постоянные настройки
 
 - Нет строки `intercom_sip_accounts` у принятого терминала — создать (`username` = `rx` + 6 цифр, уникально; пароль —
-  16 случайных символов) **до** транзакции заливки (CLAUDE.md: шифрование — до транзакции).
+  16 случайных символов) **до** транзакции заливки (AGENTS.md: шифрование — до транзакции).
 - `DeviceTerminalSettings`: новый объект `sip` — `PUT /ISAPI/System/Network/SIP/1` (`enabled true`, `registrar`/`proxy`
   — адрес п. 1, порт `INTERCOM_SIP_PORT`, `userName`/`authID` — логин, `password`, `displayName` — имя устройства
   латиницей или `reflex`, `expires` — по 210, С8). Читать обратно: пароль терминал не отдаёт — сравнивать «всё, кроме

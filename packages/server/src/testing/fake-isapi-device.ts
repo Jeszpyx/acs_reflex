@@ -21,7 +21,7 @@
  * `CardReaderCfg/1`, `DeviceLanguage` (step 121). Other steps register their
  * own routes with `route()`.
  *
- * Rule 9 of CLAUDE.md, «Устройства»: a test starts its own device and stops it
+ * Rule 9 of AGENTS.md, «Устройства»: a test starts its own device and stops it
  * in `afterAll` — `stop()` also cuts open streams, an unclosed streaming
  * `fetch` hangs the `bun test` thread.
  */

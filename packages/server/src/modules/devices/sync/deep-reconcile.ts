@@ -102,7 +102,7 @@ export class DeviceDeepReconciler {
 
   async run(device: RuntimeDevice, ask: DeepReconcileAsk): Promise<DeepReconcileOutcome> {
     const limits = device.capabilities ? driverLimits(device.capabilities).limits : null;
-    // No guessing (CLAUDE.md, «Устройства», п. 10): the round puts
+    // No guessing (AGENTS.md, «Устройства», п. 10): the round puts
     // `device.unsupported` into the status; there is nothing to list with.
     if (limits === null) return { kind: 'done', removed: 0, forgotten: 0 };
     if (ask.reason === 'counts' && !(await this.countsDiffer(device))) return { kind: 'done', removed: 0, forgotten: 0 };
@@ -206,7 +206,7 @@ export class DeviceDeepReconciler {
         return { result: count };
       }),
     );
-    // Numbers, never names or bodies (CLAUDE.md, «Устройства», п. 1).
+    // Numbers, never names or bodies (AGENTS.md, «Устройства», п. 1).
     this.logger.log(`Deep reconcile of device ${device.id}: removed ${strangers.length}, to write again ${forgotten}`);
     return { kind: 'done', removed: strangers.length, forgotten };
   }

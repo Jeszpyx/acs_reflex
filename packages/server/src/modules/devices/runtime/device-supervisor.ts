@@ -34,7 +34,7 @@ export type SupervisorTick =
  * step 121 — door and terminal parameters (DeviceTerminalSettings).
  * The rounds themselves come with the steps that own them.
  *
- * The timer runs only with DEVICE_WORKERS_ENABLED (off in tests — CLAUDE.md,
+ * The timer runs only with DEVICE_WORKERS_ENABLED (off in tests — AGENTS.md,
  * «Устройства», п. 9); tests call `runOnce()`, like `poke()`/`maintain()` of
  * stage 1.
  *

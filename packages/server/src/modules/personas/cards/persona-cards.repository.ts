@@ -9,7 +9,7 @@ import type { PrismaLike } from '../../../database/transaction.types';
  * Владелец карты читается отсюда без фильтра `deletedAt`: у мягко удалённого
  * сотрудника карт нет — их отзывает PersonasService.remove в той же транзакции.
  * ФИО владельца для ошибки берётся через PersonasRepository, а не join-ом здесь:
- * запросы к `personas` — только через него (CLAUDE.md).
+ * запросы к `personas` — только через него (AGENTS.md).
  */
 @Injectable()
 export class PersonaCardsRepository {

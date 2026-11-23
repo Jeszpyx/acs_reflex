@@ -48,7 +48,7 @@ const NEWEST_FIRST: Prisma.EventOrderByWithRelationInput[] = [{ occurredAt: 'des
 /**
  * Reading the single journal `events` (ADR-0023). No method here writes:
  * audit entries are written by `AuditWriter`, terminal events by ingestion
- * (`DeviceEventsRepository`), both INSERT only (CLAUDE.md, ban №4).
+ * (`DeviceEventsRepository`), both INSERT only (AGENTS.md, ban №4).
  */
 @Injectable()
 export class JournalRepository {

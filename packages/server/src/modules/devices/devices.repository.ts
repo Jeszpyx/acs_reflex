@@ -332,7 +332,7 @@ export class DevicesRepository {
    * all devices (1–40 rows), with what the connection state machine needs:
    * parameters, identity, stored flags and the firmware of the capabilities;
    * the settings, so that a saved change reaches the terminal on the next
-   * tick without a call from the service (step 121; CLAUDE.md, «Устройства», п. 3).
+   * tick without a call from the service (step 121; AGENTS.md, «Устройства», п. 3).
    */
   async findRuntimeDevices(db: PrismaLike): Promise<SupervisedDevice[]> {
     return db.device.findMany({

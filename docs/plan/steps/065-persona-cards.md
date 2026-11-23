@@ -15,7 +15,7 @@
 - `firstFreeSlot` ([`common/slots/`](../../../packages/server/src/common/slots/), шаг 55);
 - `PersonasRepository.findById` (шаг 58);
 - события `persona.cardAssigned` и `persona.cardRevoked` с параметрами `{fio}` и `{cardNo}`. Их шаблоны шаг 57 уже переписал под именительный падеж ФИО (`{fio}: выдана карта {cardNo}`) — не меняй их;
-- образец ошибки из CLAUDE.md — `persona.cardTaken` с `cardNo`, `fio`, `personaId`.
+- образец ошибки из AGENTS.md — `persona.cardTaken` с `cardNo`, `fio`, `personaId`.
 
 **Формат номера.** Считыватели отдают номер карты цифрами. Ведущие нули значимы: для терминала `0012345678` и `12345678` — разные карты. Преобразование форматов вида «123,45678» (серия + номер) на этапе 1 не делается.
 
@@ -43,7 +43,7 @@
 
 ```prisma
 /// Карта доступа. Не больше 5 на сотрудника: slot 1..5 (CHECK) + unique (personaId, slot) —
-/// лимит держит БД, а не COUNT в коде (CLAUDE.md). Номер уникален глобально: одна карта — один владелец.
+/// лимит держит БД, а не COUNT в коде (AGENTS.md). Номер уникален глобально: одна карта — один владелец.
 model PersonaCard {
   id        String   @id @default(uuid()) @db.Uuid
   personaId String   @map("persona_id") @db.Uuid

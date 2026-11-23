@@ -55,7 +55,7 @@ ALTER TABLE "device_personas" ADD CONSTRAINT "device_personas_device_id_applied_
 
 -- Номер шаблона — положительный. Диапазон конкретного терминала (device_capabilities)
 -- CHECK проверить не может — это другая таблица, а триггеров в проекте нет
--- (CLAUDE.md, «Устройства», п. 8); его держит аллокатор.
+-- (AGENTS.md, «Устройства», п. 8); его держит аллокатор.
 ALTER TABLE "device_templates" ADD CONSTRAINT "device_templates_template_no_positive" CHECK ("template_no" > 0);
 ALTER TABLE "device_templates" ADD CONSTRAINT "device_templates_state" CHECK ("state" IN ('active', 'retiring'));
 -- Нет CHECK «active ⇒ группа задана»: удаление группы обнуляет ссылку (SET NULL)

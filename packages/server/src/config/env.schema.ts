@@ -100,7 +100,7 @@ export const envSchema = z.object({
 
   /**
    * Фоновая работа с устройствами: связь, приём событий, синхронизация.
-   * В тестах выключена — они зовут `runOnce()` сами (CLAUDE.md, «Устройства», п. 9).
+   * В тестах выключена — они зовут `runOnce()` сами (AGENTS.md, «Устройства», п. 9).
    */
   DEVICE_WORKERS_ENABLED: z.stringbool().default(true),
 

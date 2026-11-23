@@ -29,7 +29,7 @@ export const PIN_TAKEN_WINDOW_MS = 15 * 60_000;
 /**
  * Установка и сброс пин-кода (шаг 67, ADR-0009). Сам пин живёт здесь только
  * до шифрования: дальше — в Prisma, в журнал, в ответ — уходят лишь
- * шифртекст, HMAC и `fio` (запрет №6 в CLAUDE.md).
+ * шифртекст, HMAC и `fio` (запрет №6 в AGENTS.md).
  */
 @Injectable()
 export class PersonaPinsService {

@@ -78,7 +78,7 @@ type AddressCheck = 'ours' | 'other' | 'silent';
  * the whole window (expectDowntime) — the downtime is ours.
  *
  * Every exchange with the terminal goes through its lane, outside any
- * transaction (CLAUDE.md, «Устройства», пп. 2, 4); the conflict check is not
+ * transaction (AGENTS.md, «Устройства», пп. 2, 4); the conflict check is not
  * an exchange with the terminal (addressAnswers).
  */
 @Injectable()

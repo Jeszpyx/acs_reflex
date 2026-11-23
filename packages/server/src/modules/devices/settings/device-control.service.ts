@@ -28,7 +28,7 @@ import { doorControlBody, DOOR_CONTROL_PATH, REBOOT_PATH } from './door-control'
  * must not hold up "open the door"). The reboot is an ordinary `settings` task.
  *
  * The journal entry is written after the terminal accepted the command, in a
- * transaction of its own (CLAUDE.md, «Устройства», п. 4: the device is never
+ * transaction of its own (AGENTS.md, «Устройства», п. 4: the device is never
  * talked to inside a transaction). A refused command changed nothing on the
  * door, so there is nothing to journal; a server stop between the answer and
  * the entry loses it — the terminal's own event (3/0x400…0x403, Remote Reboot

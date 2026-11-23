@@ -10,7 +10,7 @@ import { formatEmployeeNo, formatTerminalName, formatTerminalValidity, type Term
  * one. It is put in by `userInfoSetUpBody` at the moment the request body is
  * made, straight into the string that goes to the terminal: the object the
  * round plans with, compares and may log or put in an error never holds it
- * (CLAUDE.md, ban №6; «Устройства», item 1).
+ * (AGENTS.md, ban №6; «Устройства», item 1).
  */
 
 /**

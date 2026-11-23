@@ -6,7 +6,7 @@
  * `device.*` codes the UI sees come later (step 90) on top of them.
  *
  * Nothing in an IsapiError may carry a secret: no request or response bodies,
- * no `Authorization` header, no password, no query string (CLAUDE.md,
+ * no `Authorization` header, no password, no query string (AGENTS.md,
  * «Устройства», п. 1). The fields below are all the diagnostics there are.
  */
 

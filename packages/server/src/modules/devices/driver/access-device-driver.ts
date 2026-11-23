@@ -12,7 +12,7 @@ import type { TerminalPlanTemplate, TerminalWeekPlan } from '../payload/week-pla
  *
  * A driver says WHAT to send, never WHEN: every call is made from inside a
  * task of the device's lane (DeviceLane), and passes that task's `signal`
- * (CLAUDE.md, «Устройства», п. 2). A failure is an `IsapiError` whose class
+ * (AGENTS.md, «Устройства», п. 2). A failure is an `IsapiError` whose class
  * (`data`, `conflict`, `device`, `transient`, `unknownOutcome`) tells the
  * caller what to do; every write here is idempotent, so `unknownOutcome` is
  * "send it again".

@@ -89,7 +89,7 @@ CREATE UNIQUE INDEX "territories_name_active_key" ON "territories" ("name") WHER
 
 - Query `deleted` — `z.enum(['true','false']).optional()` в схеме `listTerritoriesQuerySchema` (shared).
 - Сервис — как `positions.service.ts`: транзакция через `withDomainEvents`, `AuditWriter.write` внутри,
-  `P2002` → `territory.nameTaken` (ловить вокруг всей `withDomainEvents`, CLAUDE.md, «Сервер»).
+  `P2002` → `territory.nameTaken` (ловить вокруг всей `withDomainEvents`, AGENTS.md, «Сервер»).
 - Сохранение без изменений ничего не пишет.
 - **Скрытие:** под блокировкой `ADVISORY_LOCKS.accessLayout` (добавь ключ в
   `common/database/advisory-locks.ts`: `accessLayout: 1_300_001`, комментарий «размещение дверей, зоны и состав групп
@@ -120,7 +120,7 @@ CREATE UNIQUE INDEX "territories_name_active_key" ON "territories" ("name") WHER
 `territories.controller.e2e.spec.ts` (`createE2eApp`): без права → 403 на каждый маршрут; `GET /territories/abc` →
 400; чтение с `territories.view`, изменения — с `territories.manage`.
 
-Ожидаемые ошибки — только `expectRejects(() => …)` (CLAUDE.md, «Тесты»).
+Ожидаемые ошибки — только `expectRejects(() => …)` (AGENTS.md, «Тесты»).
 
 ## Ограничения
 

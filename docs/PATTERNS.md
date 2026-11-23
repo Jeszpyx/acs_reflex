@@ -301,7 +301,7 @@ export const UI_MESSAGES = {
 
 ```ts
 // .rejects не принимает PrismaPromise, а expect(async () => …).toThrow()
-// роняет Bun 1.4.2 — только expectRejects (см. «Известные ловушки» в CLAUDE.md)
+// роняет Bun 1.4.2 — только expectRejects (см. «Известные ловушки» в AGENTS.md)
 await expectRejects(() => prisma.position.create({ data: { name: duplicate } }));
 ```
 

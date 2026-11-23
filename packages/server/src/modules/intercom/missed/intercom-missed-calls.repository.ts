@@ -46,7 +46,7 @@ const SELECT = {
   hasSnapshot: true,
 } as const;
 
-/** Пропущенные вызовы (шаг 217). Только INSERT и чтение (CLAUDE.md, запрет 4). */
+/** Пропущенные вызовы (шаг 217). Только INSERT и чтение (AGENTS.md, запрет 4). */
 @Injectable()
 export class IntercomMissedCallsRepository {
   /**

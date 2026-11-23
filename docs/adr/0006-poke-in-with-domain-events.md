@@ -73,7 +73,7 @@ export async function withDomainEvents<T>(
 
 ## Последствия
 
-- **Прямой `prisma.$transaction` с `audit.write` внутри — ошибка ревью.** Записано в `CLAUDE.md` (раздел «Сервер») и в README плана.
+- **Прямой `prisma.$transaction` с `audit.write` внутри — ошибка ревью.** Записано в `AGENTS.md` (раздел «Сервер») и в README плана.
 - `AuthService`, `ActivationService`, `UsersService.create` переведены на `withDomainEvents`; их поведение не меняется — только способ открытия транзакции.
 - `withDomainEvents` получил третий параметр; все вызовы обновлены.
 - `AuditWriter` не изменён: он по-прежнему ничего не знает ни об SSE, ни о коммите.

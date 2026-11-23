@@ -7,7 +7,7 @@
 1. `build-release.sh --docker`: проверки и `git archive` — на ПК; зависимости и сборка — в `oven/bun:1.4.2`,
    `--platform linux/arm64`, во временном каталоге контейнера (`--build-only`); сумма и подпись — на ПК. В Git Bash —
    `MSYS_NO_PATHCONV=1` и `cygpath -w` для `-v`; на Linux — `--user` своего uid.
-2. Документация: `production.md` («Платы с 1–2 ГБ», `--docker`), CLAUDE.md и ARCHITECTURE («Целевое железо»),
+2. Документация: `production.md` («Платы с 1–2 ГБ», `--docker`), AGENTS.md и ARCHITECTURE («Целевое железо»),
    README плана, `.env.example` (`MEMORY_PROFILE`), реестр ADR.
 
 ## Проверка

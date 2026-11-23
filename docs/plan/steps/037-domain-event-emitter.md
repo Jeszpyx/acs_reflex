@@ -27,7 +27,7 @@
 
 `packages/server/src/common/events/domain-events.service.ts`.
 
-Реализация — на встроенном в Node/Bun `EventEmitter` или свой Map подписчиков; **`@nestjs/event-emitter` не ставить** — это новая зависимость, а нужного здесь на полсотни строк (запрет №2 в CLAUDE.md).
+Реализация — на встроенном в Node/Bun `EventEmitter` или свой Map подписчиков; **`@nestjs/event-emitter` не ставить** — это новая зависимость, а нужного здесь на полсотни строк (запрет №2 в AGENTS.md).
 
 Требования:
 

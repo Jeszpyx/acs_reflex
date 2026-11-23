@@ -31,8 +31,8 @@
 | `intercom_missed_calls` | `id uuid`, `occurred_at`, `device_id uuid null` (FK `SetNull`), `device_name_snapshot`, `number_id uuid null` (FK `SetNull`), `number_snapshot varchar(4)`, `number_name_snapshot`, `origin` (`sip`/`center`, CHECK), `reason` (`noAnswer`/`unavailable`/`allDeclined`/`cancelled`, CHECK), `ring_seconds smallint`, `has_snapshot bool` |
 | `intercom_missed_call_recipients` | `missed_call_id` (FK `Cascade`), `user_id` (FK `Cascade`), PK |
 
-- Код приложения строки **не меняет и не удаляет** (как `events`, CLAUDE.md, запрет 4 — добавь таблицы в этот список
-  в CLAUDE.md). Снимок удаляется по сроку файлом; `has_snapshot` не трогается — API отвечает `404`, если файла нет.
+- Код приложения строки **не меняет и не удаляет** (как `events`, AGENTS.md, запрет 4 — добавь таблицы в этот список
+  в AGENTS.md). Снимок удаляется по сроку файлом; `has_snapshot` не трогается — API отвечает `404`, если файла нет.
 - Запись — в той же транзакции `withDomainEvents`, что и аудит `intercom.callMissed` (шаг 215).
 
 ## 3. API
@@ -68,5 +68,5 @@
 ## После
 
 - `docs/modules/intercom.md`, `DATA_MODEL.md`, `production.md` (каталог снимков в бэкапе — **нет**: снимки
-  временные; записать почему), CLAUDE.md — таблицы в запрете 4.
+  временные; записать почему), AGENTS.md — таблицы в запрете 4.
 - `[x]` в PROGRESS, заметка, коммит.

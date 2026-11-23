@@ -15,7 +15,7 @@ export class PasswordService {
    *
    * `Bun.password.hash` по умолчанию использует argon2id — отдельная
    * библиотека (bcrypt/argon2) не нужна, встроенное в Bun покрывает
-   * требование CLAUDE.md.
+   * требование AGENTS.md.
    */
   async hash(password: string): Promise<string> {
     return Bun.password.hash(password);

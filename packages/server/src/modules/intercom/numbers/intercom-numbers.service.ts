@@ -204,7 +204,7 @@ export class IntercomNumbersService {
   }
 
   /**
-   * P2002 по номеру — вокруг всей транзакции (CLAUDE.md): внутри неё откат
+   * P2002 по номеру — вокруг всей транзакции (AGENTS.md): внутри неё откат
    * уже забрал и номер, и аудит. Имя и id в ошибке — у того, кто номер занял.
    */
   private async wrapNumberTaken<T>(number: string, currentId: string | null, operation: () => Promise<T>): Promise<T> {

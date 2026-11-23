@@ -130,7 +130,7 @@ shared: `reports/catalog.ts` (`REPORT_CATALOG`), `reports/result.ts` (`ReportRes
 `sections` (`table` и `chart` — ниже «Раздел-график»; `table`: колонки с видом значения и относительной шириной `weight`, строки
 `data | group | total` из ячеек `{ text, sort?, tone?, hint?, link? }`), `notes`, `truncated`, `rowCount`. Текст ячейки
 готовит сервер (дата и время — `ДД.ММ.ГГГГ ЧЧ:ММ:СС` в поясе сервера) — экран, PDF и Telegram показывают одно и то же.
-Все тексты — из `REPORT_MESSAGES`; русских строк в `modules/reports` нет (проверка кириллицы в CLAUDE.md охватывает
+Все тексты — из `REPORT_MESSAGES`; русских строк в `modules/reports` нет (проверка кириллицы в AGENTS.md охватывает
 модуль).
 
 Подзаголовок строит каркас и передаёт в `ReportContext.subtitle`: строка периода и по строке на заданный фильтр

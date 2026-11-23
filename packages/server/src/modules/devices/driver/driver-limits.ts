@@ -2,7 +2,7 @@ import type { DeviceCapabilitiesRow } from '../connection/device-capabilities';
 
 /**
  * The device limits the ISAPI driver works within (step 110). They come from
- * `device_capabilities` (CLAUDE.md, «Устройства», п. 5): another firmware
+ * `device_capabilities` (AGENTS.md, «Устройства», п. 5): another firmware
  * pages and deletes by other numbers.
  */
 export interface DriverLimits {
@@ -26,7 +26,7 @@ export type DriverLimitsResult =
   | { readonly limits: null; readonly missing: readonly string[] };
 
 /**
- * No guessing (CLAUDE.md, «Устройства», п. 10), as `terminalPayloadProfile`:
+ * No guessing (AGENTS.md, «Устройства», п. 10), as `terminalPayloadProfile`:
  * a guessed page size makes the terminal refuse the search, a guessed delete
  * list refuses the whole list. `missing` names the ISAPI fields for the
  * operator's message.

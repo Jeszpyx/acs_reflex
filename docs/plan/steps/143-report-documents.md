@@ -15,7 +15,7 @@
 Миграция `report_documents` — по [stage4, «Модель данных»](../stage4-reports.md#отчёты). Руками в `migration.sql`:
 CHECK `id ~ '^[0-9A-HJKMNP-TV-Z]{12}$'`, `file_sha256 ~ '^[0-9a-f]{64}$'`, `octet_length(signature) = 64`,
 `source IN ('manual', 'schedule')`. Без FK (как `events`: документ переживает удаление оператора). Только `INSERT` —
-допиши таблицу в CLAUDE.md, запрет №4, и в ARCHITECTURE, «Инварианты», п. 2.
+допиши таблицу в AGENTS.md, запрет №4, и в ARCHITECTURE, «Инварианты», п. 2.
 
 ## 2. Номер документа — `shared/src/reports/document-number.ts`
 

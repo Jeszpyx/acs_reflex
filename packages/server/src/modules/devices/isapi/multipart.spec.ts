@@ -347,7 +347,7 @@ describe('limits and broken input', () => {
   });
 
   test('errors never quote the input', () => {
-    // A stream part may carry a pin (UserInfo bodies) — CLAUDE.md, «Устройства», п. 1.
+    // A stream part may carry a pin (UserInfo bodies) — AGENTS.md, «Устройства», п. 1.
     const secret = 'pin-7391';
     const inputs = [
       enc.encode(`${secret} `.repeat(200)),

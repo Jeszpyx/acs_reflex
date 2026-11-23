@@ -109,7 +109,7 @@ export class DevicesService {
    * Passage photos on / off / not managed (step 102, ADR-0017). Only the
    * database: the runtime (DevicePassagePhotos) sees it on its next tick and
    * turns the terminal's picture upload on or off — no device call from here
-   * (CLAUDE.md, «Устройства», п. 3). `device.settingsChanged`: it is one of the
+   * (AGENTS.md, «Устройства», п. 3). `device.settingsChanged`: it is one of the
    * device's settings (plan, «Настройки»; step 121 adds the rest).
    */
   async setPassagePhotos(id: string, dto: SetPassagePhotosDto, actor: User): Promise<DeviceItem> {

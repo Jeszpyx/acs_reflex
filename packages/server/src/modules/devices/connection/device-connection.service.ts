@@ -36,7 +36,7 @@ const DEFAULT_PORT = { http: 80, https: 443 } as const;
 /**
  * Connection form and "check connection" (step 92).
  *
- * The probe goes through the device's lane like any other request (CLAUDE.md,
+ * The probe goes through the device's lane like any other request (AGENTS.md,
  * «Устройства», п. 2), with the `settings` priority: it waits for the request
  * in flight, not for the whole queue of photos. Its client has a nonce context
  * of its own (it may pin a certificate the lane's client does not have yet),

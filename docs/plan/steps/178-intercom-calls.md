@@ -32,7 +32,7 @@
 ## 1. Распознавание
 
 - Разбор потока: часть `voiceTalkEvent` — **не событие журнала** (нет `serialNo`; курсор `AcsEvent` не трогать, в
-  `events` не писать — CLAUDE.md, «Устройства», п. 7); сигнал `onCallSignal(deviceId, cmdType)`. Проверь, что такая
+  `events` не писать — AGENTS.md, «Устройства», п. 7); сигнал `onCallSignal(deviceId, cmdType)`. Проверь, что такая
   часть сейчас не роняет разбор.
 - `request` → `CenterCallTransport.ringing(deviceId)`; `cancel` → `cancelled`. Досланные при переподключении:
   `request` с `currentEvent: false` звонок не начинает, `cancel` — закрывает висящий (поле у досланного не видено —

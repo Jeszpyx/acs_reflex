@@ -43,7 +43,7 @@ import { savedSettingsResources } from './terminal-settings';
  *
  * Like the door and the IP change (steps 120, 123), the device calls go from
  * the service: the operator waits for the terminal's answer. Through the
- * device's lane, outside any transaction (CLAUDE.md, «Устройства», пп. 2, 4).
+ * device's lane, outside any transaction (AGENTS.md, «Устройства», пп. 2, 4).
  */
 @Injectable()
 export class DeviceSettingsService {

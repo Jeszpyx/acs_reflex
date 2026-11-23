@@ -31,7 +31,7 @@
 | `notification_outbox_lines` | `outbox_id` → `notification_outbox` **Cascade**, `position smallint`, `text` | PK (`outbox_id`, `position`); CHECK `position >= 0` |
 | `notification_outbox_documents` | `id uuid` PK, `name`, `mime`, `bytes bytea`, `verification_number?`, `verification_url?`, `created_at` | CHECK `notification_outbox_documents_verification`: адрес — только при номере |
 
-- Без `Json` и массивов (CLAUDE.md, запрет 1) — поэтому строки текста отдельной таблицей.
+- Без `Json` и массивов (AGENTS.md, запрет 1) — поэтому строки текста отдельной таблицей.
 - `trigger` — без CHECK по каталогу: это копия текста сообщения.
 - CHECK — руками в `migration.sql`, как в `20261016162152_mail_recipients`.
 
@@ -76,6 +76,6 @@
 
 ## Готово, когда
 
-- `bun run test`, `bun run typecheck` — зелёные; проверка кириллицы из CLAUDE.md — пусто.
+- `bun run test`, `bun run typecheck` — зелёные; проверка кириллицы из AGENTS.md — пусто.
 - `docs/DATA_MODEL.md` — три таблицы (по образцу соседних строк).
 - `[x]` у шага 183 в PROGRESS, заметка в progress-log, коммит «Шаг 183: …».

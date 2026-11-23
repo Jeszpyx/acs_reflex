@@ -48,7 +48,7 @@ export type PrepareOptions = {
  * «after commit» to reach (docs/PATTERNS.md, «Транзакции и аудит»).
  *
  * Nothing of the terminal here: the plan goes to the executor, which sends it
- * outside the transaction (CLAUDE.md, «Устройства», п. 4).
+ * outside the transaction (AGENTS.md, «Устройства», п. 4).
  */
 @Injectable()
 export class SyncRoundPreparer {

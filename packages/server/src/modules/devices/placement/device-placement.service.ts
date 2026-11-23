@@ -24,7 +24,7 @@ import { DevicesService } from '../devices.service';
  * Размещение двери (шаг 131, ADR-0025, п. 4): зона, вторая сторона и
  * направления терминала и кнопки выхода. Только БД, без истории: новое
  * размещение действует с момента сохранения. Терминал не вызывается — сверку
- * запускает `audit.committed` (SYNC_RULES, CLAUDE.md, «Устройства», п. 3).
+ * запускает `audit.committed` (SYNC_RULES, AGENTS.md, «Устройства», п. 3).
  */
 @Injectable()
 export class DevicePlacementService {

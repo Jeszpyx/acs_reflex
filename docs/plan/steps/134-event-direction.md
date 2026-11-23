@@ -117,7 +117,7 @@ export function eventMovement(major: number, minor: number, placement: Placement
 - «CHECK: запись аудита с зоной отвергается БД» — прямой `prisma.event.create` → `expectRejects`;
 - «CHECK: откуда равно куда отвергается БД».
 
-Читая события терминала в тесте, фильтруй `type: null` (CLAUDE.md, «База данных»).
+Читая события терминала в тесте, фильтруй `type: null` (AGENTS.md, «База данных»).
 
 ### 6. Замер — `modules/journal/journal-territory.load.spec.ts`
 

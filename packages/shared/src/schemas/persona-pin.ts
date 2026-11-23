@@ -5,7 +5,7 @@ import { z } from 'zod';
  * предел конкретной модели этап 2 прочитает из capabilities.
  *
  * Сообщение `regex` фиксированное: введённое значение в `fieldErrors` не
- * попадает (запрет №6 в CLAUDE.md).
+ * попадает (запрет №6 в AGENTS.md).
  */
 export const pinSchema = z.string().regex(/^\d{4,8}$/, 'Пин-код — от 4 до 8 цифр');
 

@@ -43,7 +43,7 @@ describe('toDeviceException', () => {
       const exception = toDeviceException(error, DEVICE);
 
       expect(exception.code).toBe(code as typeof exception.code);
-      // По deviceId интерфейс строит ссылку на устройство (правило params из CLAUDE.md).
+      // По deviceId интерфейс строит ссылку на устройство (правило params из AGENTS.md).
       expect(exception.params?.deviceId).toBe(DEVICE.id);
       expect(exception.message).toContain(DEVICE.name);
       // Исходная ошибка — в cause: попадёт в лог, но не в ответ.
