@@ -25,7 +25,7 @@ const SECRET_NAME = /(^|\/)(\.env(?:\..*)?|[^/]*\.(?:pem|key|pfx|p12)|credential
 const PROTECTED_SEGMENTS = new Set(['.git', 'node_modules', 'generated', 'data', 'photos', 'secrets', 'private', 'biometric', 'biometrics', 'faces', 'face-templates']);
 const MIGRATION_PATH = /(^|\/)packages\/server\/prisma\/migrations(\/|$)/;
 const PRODUCTION_PATH = /(^|\/)(?:deploy\/(?:release|prod|production)|licenses\/private|\.github\/workflows|scripts\/agent-harness|docs\/(?:adr|plan|engineering\/agent-harness)|\.agents\/skills|AGENTS\.md)(\/|$)/;
-const FEATURE_BRANCH = /^(?:feat|fix|chore|docs|test|refactor|perf)\/[a-z0-9][a-z0-9._/-]*$/i;
+const FEATURE_BRANCH = /^(?:feat|fix|chore|docs|test|refactor|perf|agent)\/[a-z0-9][a-z0-9._/-]*$/i;
 
 export async function authorizeFileAccess(request: FileAccessRequest): Promise<FileAccessResult> {
   if (request.operation === 'write' && !FEATURE_BRANCH.test(request.branch)) {
