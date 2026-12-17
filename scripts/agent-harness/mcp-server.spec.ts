@@ -17,6 +17,7 @@ async function fixture(role: GatewayConfig['role'] = 'implementation'): Promise<
   await mkdir(join(root, 'scripts/agent-harness'), { recursive: true });
   await writeFile(join(root, 'packages/server/src/service.ts'), 'export const value = 1;');
   await writeFile(join(root, '.env'), 'TOKEN=secret');
+  await writeFile(join(root, 'package.json'), JSON.stringify({ scripts: { 'docs:check': 'echo gateway-check-ok' } }));
   return {
     repositoryRoot: root,
     role,
@@ -49,6 +50,18 @@ describe('ACS Agent Tool Gateway', () => {
     const write = await handleGatewayRequest(request(4, 'tools/call', { name: 'write_file', arguments: { path: 'packages/server/src/service.ts', content: 'x' } }), config);
     expect(write?.result).toMatchObject({ isError: true });
     expect(await readFile(join(root, 'packages/server/src/service.ts'), 'utf8')).toContain('value = 1');
+  });
+
+  it('exposes only fixed checks to QA and runs them with a sanitized environment', async () => {
+    const config = await fixture('qa_verifier');
+    const list = await handleGatewayRequest(request(11, 'tools/list'), config);
+    expect((list?.result as { tools: Array<{ name: string }> }).tools.map((tool) => tool.name)).toEqual(['read_file', 'run_check']);
+    const check = await handleGatewayRequest(request(12, 'tools/call', { name: 'run_check', arguments: { check: 'docs' } }), config);
+    expect(check?.result).toMatchObject({ isError: false });
+    expect(JSON.stringify(check?.result)).toContain('exitCode=0');
+    expect(JSON.stringify(check?.result)).toContain('gateway-check-ok');
+    const arbitrary = await handleGatewayRequest(request(13, 'tools/call', { name: 'run_check', arguments: { check: 'release' } }), config);
+    expect(arbitrary?.result).toMatchObject({ isError: true });
   });
 
   it('allows scoped feature writes atomically', async () => {
