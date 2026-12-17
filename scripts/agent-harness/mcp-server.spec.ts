@@ -122,7 +122,7 @@ describe('ACS Agent Tool Gateway', () => {
       expect(responses[1]).toMatchObject({ id: 2, result: { tools: [{ name: 'read_file' }] } });
       expect(responses[2]).toMatchObject({ id: 3, result: { isError: false } });
       const auditDb = new Database(databasePath, { create: false, strict: true });
-      const auditRows = auditDb.query(\"SELECT type, from_status, to_status, error_code FROM harness_events WHERE task_id = ? AND type LIKE 'tool.%' ORDER BY id\")
+      const auditRows = auditDb.query(`SELECT type, from_status, to_status, error_code FROM harness_events WHERE task_id = ? AND type LIKE 'tool.%' ORDER BY id`)
         .all(task.id) as Array<{ type: string; from_status: string; to_status: string; error_code: string }>;
       auditDb.close();
       expect(auditRows.map((row) => [row.type, row.from_status, row.to_status, row.error_code])).toEqual([
