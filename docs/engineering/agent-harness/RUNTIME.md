@@ -17,7 +17,8 @@
 - Review и QA выполняются отдельными read-only Codex sessions; блокирующие замечания возвращают цикл к реализации.
 - Автоматический runner останавливается перед Acceptance. Завершить задачу можно только отдельной human-командой accept после проверки CI и review.
 - GitWorktreeManager создаёт отдельную feature branch и linked worktree от проверенного full commit SHA; main checkout не переключается. Путь worktree хранится в task state.
-- Есть тестируемый file-policy helper: deny-by-default, read-only роли, feature-branch writes, назначенные scopes, запрет секретных/биометрических/production/migration путей и symlink escape.
+- Required stdio MCP Tool Gateway: `read_file` для всех ролей и `write_file` только для Test Engineer/Implementation/Integration; все операции проходят через `authorizeFileAccess`, file scopes, feature-branch prefix и deny rules для секретов, биометрии, production, миграций, ADR, plan и agent instructions.
+- Codex shell остаётся read-only для всех ролей; прямое редактирование через shell не разрешено. Gateway не предоставляет произвольное выполнение команд.
 
 ## Быстрый запуск
 
@@ -53,11 +54,13 @@ bun run agent:task accept <task-id> <worker-id> CONFIRM-CI-AND-REVIEW
 В scripts/agent-harness/codex-adapter.ts добавлен adapter для Codex CLI:
 
 - Проверяет, что запуск идёт в отдельном Git worktree (файл .git), а не в основном checkout.
-- Explorer / Architect / Planner / Reviewer / QA Verifier / Acceptance запускаются с read-only sandbox.
-- Test Engineer / Implementation / Integration запускаются с workspace-write sandbox.
+- Все роли запускаются с read-only sandbox.
+- Test Engineer / Implementation / Integration получают scoped `write_file` через обязательный MCP Tool Gateway; Reviewer/QA/Explorer/Architect/Planner/Acceptance получают только `read_file`.
+- MCP server обязателен (`required=true`): если он не запускается или отклоняет запрос, агент не получает fallback на workspace-write.
 - Всегда задаются --ask-for-approval never, --ignore-user-config, --ephemeral и --json.
 - Не используются --yolo, danger-full-access, --trust, user MCP servers или network enablement.
 - stdout/stderr агента не передаются оркестратору; сохраняется только final message с базовой redaction.
+- MCP gateway ограничивает чтение 200 KiB на файл, записи — 200 KiB, выполняет атомарную замену файла, редактирует известные token patterns при чтении и отклоняет очевидный credential material при записи.
 - CODEX_HOME должен быть отдельным каталогом с правами 0700 и отдельной учётной записью Codex. Orchestrator отказывается запускать worker без явного env attestation AGENT_HARNESS_ISOLATED_OS_USER=1.
 
 ### Обязательная изоляция хоста
@@ -76,9 +79,8 @@ Codex sandbox ограничивает команды и запись, но не
 
 - Не запускает параллельные LLM роли; FeatureOrchestrator выполняет последовательный workflow через Codex adapter. Адаптеров Cursor и Claude Code пока нет.
 - Создаёт отдельные git worktrees, но пока не назначает и не enforce-ит file ownership между параллельными агентами.
-- File-policy helper пока не встроен в OS-level filesystem boundary: агент, запущенный вне доверенного runner, может обойти его прямым доступом к файловой системе.
-- Codex worker использует native read-only/workspace-write sandbox без network enablement, но это не заменяет отдельного OS user/VM и не гарантирует изоляцию чтения файлов хоста.
-- Не является полным Tool Gateway: file-policy helper пока не встроен в реальную границу файловой системы и не может запретить обход прямым вызовом инструментов вне Codex sandbox.
+- MCP Tool Gateway enforce-ит scoped file reads/writes, но пока не предоставляет allowlisted command execution. Поэтому автономный агент не может сам запускать тесты через gateway; их должен выполнять доверенный внешний runner/CI.
+- Codex read-only sandbox и MCP gateway не заменяют отдельного OS user/VM и не гарантируют изоляцию чтения произвольных файлов хоста. OS-level isolation всё ещё обязательна.
 - Reviewer и QA запускаются отдельными read-only Codex sessions, но это не независимые модели/провайдеры и не отдельные worktrees.
 - Не предоставляет human-approval UI/flow для migrations, production, deployment и устройств.
 
@@ -86,13 +88,12 @@ Codex sandbox ограничивает команды и запись, но не
 
 ## Следующие обязательные компоненты
 
-1. Tool Gateway: реальное применение file-policy, allowlist команд и запрет обхода gateway; сейчас ограничение записи задаётся Codex sandbox на весь worktree.
-2. Проверяемые command/CI evidence: интеграция GitHub Actions, привязка результатов к commit SHA и автоматическая проверка обязательных checks перед human acceptance.
+1. Allowlisted command gateway: только именованные проверки Bun/TypeScript/test/build, с отдельной test-DB конфигурацией и реальными exit codes; никаких произвольных shell-команд.
+2. Проверяемые GitHub Actions evidence, привязанные к точному commit SHA, и автоматическая проверка обязательных checks перед human acceptance.
 3. Отдельные независимые Reviewer/QA providers или модели, evidence binding и отдельные read-only worktrees.
 4. Параллельный task graph с file ownership, лимитами ресурсов и concurrency tests.
-5. Durable approvals для DB migrations, production, deployment и устройств.
-5. Durable approvals, привязанные к точному действию, устройству/окружению, параметрам, expiry и одноразовому использованию.
-6. Recovery/lease tests, parallel task tests, sandbox escape tests, secret-redaction tests.
+5. Durable approvals для DB migrations, production, deployment и устройств, привязанные к точному действию, устройству/окружению, параметрам, expiry и одноразовому использованию.
+6. Recovery/lease tests, MCP protocol integration tests, sandbox escape tests, secret-redaction tests.
 7. Пилотная функция в отдельной ветке и human acceptance.
 
 Никакой PR не сливается автоматически. Production, миграции и реальные команды терминалам остаются human-gated.
