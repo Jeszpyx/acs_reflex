@@ -87,13 +87,13 @@ describe('ACS Agent Tool Gateway', () => {
         stderr: 'pipe',
       });
       child.stdin.write(
-        JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' }) + '\\n' +
-        JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }) + '\\n',
+        JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' }) + '\n' +
+        JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }) + '\n',
       );
       child.stdin.end();
       const [output, exitCode] = await Promise.all([new Response(child.stdout).text(), child.exited]);
       expect(exitCode).toBe(0);
-      const responses = output.trim().split('\\n').map((line) => JSON.parse(line) as { id: number; result: { tools?: Array<{ name: string }>; protocolVersion?: string } });
+      const responses = output.trim().split('\n').map((line) => JSON.parse(line) as { id: number; result: { tools?: Array<{ name: string }>; protocolVersion?: string } });
       expect(responses).toHaveLength(2);
       expect(responses[0]).toMatchObject({ id: 1, result: { protocolVersion: '2025-03-26' } });
       expect(responses[1]).toMatchObject({ id: 2, result: { tools: [{ name: 'read_file' }] } });
