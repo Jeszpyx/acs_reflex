@@ -47,7 +47,7 @@ interface WorkflowJob {
   readonly conclusion: string | null;
 }
 
-type Fetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+type Fetcher = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
 /**
  * Verify a human acceptance against the open PR and the latest CI workflow run
