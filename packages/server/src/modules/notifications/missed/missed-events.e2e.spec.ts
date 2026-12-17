@@ -346,6 +346,7 @@ describe('Пропущенные события: кнопка в Telegram (e2e)'
     expect(sentTo(STRANGER)).toHaveLength(0);
 
     expect(await answerTo(press(USER, messageId, callbackData))).toBe(NOTIFICATION_MESSAGES.missed.sending(2));
+    await until(() => fake.edits.some((edit) => edit.chatId === String(USER.id) && edit.messageId === messageId && edit.buttons === 0));
     expect(fake.edits).toContainEqual({ chatId: String(USER.id), messageId, buttons: 0 });
     await until(() => sentTo(USER).length === 3);
     expect(sentTo(USER).slice(1).map((sent) => sent.text)).toEqual([

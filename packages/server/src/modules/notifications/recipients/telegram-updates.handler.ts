@@ -80,7 +80,8 @@ export class TelegramUpdatesHandler {
    * Кнопка «Показать пропущенные» (шаг 218): пропущенные — в очередь, если чат —
    * активный получатель и список его. Ответ на нажатие и снятие кнопки — сразу,
    * мимо очереди: иначе у человека крутятся часики, а кнопку жмут снова.
-   * Список одноразовый, поэтому кнопка снимается при любом исходе.
+   * Кнопка снимается только после успешного получения списка: чужие, неверные,
+   * уже использованные и истёкшие callback не должны менять чужое сообщение.
    */
   private async handleCallback(query: TelegramCallbackQuery, client: TelegramClient): Promise<void> {
     const batchId = parseMissedEventsData(query.data);
@@ -94,7 +95,7 @@ export class TelegramUpdatesHandler {
     const count = recipient?.status === 'active' ? await this.missed.resend(batchId, recipient.id) : null;
     const text = count === null ? NOTIFICATION_MESSAGES.missed.unavailable : NOTIFICATION_MESSAGES.missed.sending(count);
     await ignoreFailure(client.answerCallbackQuery(query.id, text));
-    await ignoreFailure(client.removeInlineKeyboard(chatId, message.message_id));
+    if (count !== null) await ignoreFailure(client.removeInlineKeyboard(chatId, message.message_id));
   }
 
   /**
