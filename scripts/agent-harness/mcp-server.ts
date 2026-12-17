@@ -101,16 +101,17 @@ export async function handleGatewayRequest(request: JsonRpcRequest, config: Gate
     return { jsonrpc: '2.0', id: request.id ?? null, error: { code: -32602, message: 'invalid tool call parameters' } };
   }
   const auditEvent = { tool: safeAuditValue(name), resource: auditResource(name, args as Record<string, unknown>) };
+  config.audit?.({ ...auditEvent, outcome: 'requested' });
+  let result: string;
   try {
-    config.audit?.({ ...auditEvent, outcome: 'requested' });
-    const result = await callTool(name, args as Record<string, unknown>, config);
-    config.audit?.({ ...auditEvent, outcome: 'succeeded' });
-    return { jsonrpc: '2.0', id: request.id ?? null, result: { content: [{ type: 'text', text: result }], isError: false } };
+    result = await callTool(name, args as Record<string, unknown>, config);
   } catch (error) {
     config.audit?.({ ...auditEvent, outcome: 'denied' });
     const message = error instanceof Error ? error.message : 'tool call failed';
     return { jsonrpc: '2.0', id: request.id ?? null, result: { content: [{ type: 'text', text: message }], isError: true } };
   }
+  config.audit?.({ ...auditEvent, outcome: 'succeeded' });
+  return { jsonrpc: '2.0', id: request.id ?? null, result: { content: [{ type: 'text', text: result }], isError: false } };
 }
 
 function toolsForRole(role: StageRole): Array<Record<string, unknown>> {
@@ -316,7 +317,7 @@ async function runStdioServer(): Promise<void> {
   const stateInfo = await stat(stateRoot);
   const getEffectiveUid = process.geteuid;
   if (!stateInfo.isDirectory() || (stateInfo.mode & 0o077) !== 0 ||
-      typeof getEffectiveUid !== 'function' || auditInfo.uid !== getEffectiveUid()) {
+      typeof getEffectiveUid !== 'function' || stateInfo.uid !== getEffectiveUid() || auditInfo.uid !== getEffectiveUid()) {
     throw new Error('Harness state directory or audit database ownership is invalid');
   }
 
