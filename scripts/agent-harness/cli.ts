@@ -1,11 +1,12 @@
-import { mkdir } from 'node:fs/promises';
+import { chmod, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { Database } from 'bun:sqlite';
 import { TaskStore } from './task-store';
 import { GitWorktreeManager } from './worktree-manager';
 import { FeatureOrchestrator } from './orchestrator';
 const databasePath = resolve(process.env.AGENT_HARNESS_DB ?? '.agent-harness/state.sqlite');
-await mkdir(dirname(databasePath), { recursive: true });
+await mkdir(dirname(databasePath), { recursive: true, mode: 0o700 });
+if (process.platform !== 'win32') await chmod(dirname(databasePath), 0o700);
 const db = new Database(databasePath, { create: true, strict: true });
 const store = new TaskStore(db);
 
@@ -47,7 +48,7 @@ try {
       const orchestrator = new FeatureOrchestrator({
         store,
         codexHome,
-        stateDirectory: process.env.AGENT_HARNESS_STATE_DIR ?? '.agent-harness',
+        stateDirectory: process.env.AGENT_HARNESS_STATE_DIR ?? dirname(databasePath),
         workerId: process.env.AGENT_HARNESS_WORKER_ID ?? 'worker-1',
       });
       const task = await orchestrator.run(id);
