@@ -122,9 +122,12 @@ describe('ACS Agent Tool Gateway', () => {
     const token = 'ghp_' + 'a'.repeat(30);
     const write = await handleGatewayRequest(request(7, 'tools/call', { name: 'write_file', arguments: { path: 'packages/server/src/token.ts', content: 'const token = ' + JSON.stringify(token) + ';' } }), config);
     expect(write?.result).toMatchObject({ isError: true });
-    await writeFile(join(root, 'packages/server/src/leak.ts'), "const header = 'Bearer " + 'a'.repeat(30) + "';");
+    await writeFile(join(root, 'packages/server/src/leak.ts'), "const header = 'Bearer " + 'a'.repeat(30) + "'; const cfg = { pin: '1234', password: 'secret-value', pinLength: 4 };");
     const read = await handleGatewayRequest(request(8, 'tools/call', { name: 'read_file', arguments: { path: 'packages/server/src/leak.ts' } }), config);
     expect(JSON.stringify(read?.result)).not.toContain('a'.repeat(30));
+    expect(JSON.stringify(read?.result)).not.toContain('1234');
+    expect(JSON.stringify(read?.result)).not.toContain('secret-value');
+    expect(JSON.stringify(read?.result)).toContain('pinLength: 4');
     expect(JSON.stringify(read?.result)).toContain('[REDACTED]');
   });
 
