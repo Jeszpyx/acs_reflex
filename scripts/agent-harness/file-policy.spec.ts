@@ -33,6 +33,20 @@ describe('Agent Harness file policy', () => {
     expect(result.allowed).toBe(true);
   });
 
+
+  it('allows writes on agent-prefixed branches created by the worktree manager', async () => {
+    const repo = await fixture();
+    const result = await authorizeFileAccess({
+      repositoryRoot: repo,
+      candidatePath: 'packages/server/src/new-service.ts',
+      operation: 'write',
+      role: 'implementation',
+      branch: 'agent/task-123',
+      scope: { paths: ['packages/server/src'] },
+    });
+    expect(result.allowed).toBe(true);
+  });
+
   it('denies writes by independent read-only roles and writes to main', async () => {
     const repo = await fixture();
     const reviewer = await authorizeFileAccess({
