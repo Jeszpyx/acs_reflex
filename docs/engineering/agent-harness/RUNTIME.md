@@ -48,7 +48,9 @@ Runner выполняет Discovery → QA и останавливается н�
 bun run agent:task accept <task-id> <worker-id> CONFIRM-CI-AND-REVIEW
 ```
 
-Эта команда только фиксирует человеческую приёмку задачи; она не сливает PR и не запускает deployment.
+Эта команда только фиксирует человеческую приёмку задачи; она не сливает PR и не запускает deployment. Перед приёмкой CLI проверяет чистоту worktree, точное совпадение branch и HEAD SHA, наличие ровно одного открытого PR для этой ветки, совпадение PR head SHA и последний workflow `CI` для того же SHA с успешными завершёнными jobs. Evidence сохраняется в `harness_artifacts` с SHA-256 и JSON-файлом в state directory. Изменение worktree во время сетевой проверки отменяет приёмку.
+
+Для проверки нужны переменные окружения `AGENT_HARNESS_GITHUB_REPO=owner/repository` и `AGENT_HARNESS_GITHUB_TOKEN` (либо `GH_TOKEN`/`GITHUB_TOKEN`) с read-only правами GitHub Actions и Pull Requests. Токен используется только CLI-процессом при ручной команде `accept`; Codex adapter и MCP Gateway не получают его в своём environment. Не добавлять токен в task request, файлы репозитория или логи.
 
 
 ### Root-owned host policy
