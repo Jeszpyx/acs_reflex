@@ -35,6 +35,20 @@ describe('Codex adapter sandbox policy', () => {
     expect(args.some((arg) => arg.includes('packages/server/src'))).toBe(true);
   });
 
+  it('passes task-scoped audit context to the required MCP gateway without shell inheritance', () => {
+    const args = buildCodexArgs('/worktree', '/state/result.md', 'implementation', '/state/shell', '/usr/bin:/bin', {
+      databasePath: '/state/state.sqlite',
+      stateRoot: '/state',
+      taskId: 'task-123',
+      stageId: 'stage-456',
+    });
+    expect(args).toContain('mcp_servers.acs_gateway.env.HARNESS_AUDIT_DB_PATH="/state/state.sqlite"');
+    expect(args).toContain('mcp_servers.acs_gateway.env.HARNESS_STATE_ROOT="/state"');
+    expect(args).toContain('mcp_servers.acs_gateway.env.HARNESS_TASK_ID="task-123"');
+    expect(args).toContain('mcp_servers.acs_gateway.env.HARNESS_STAGE_ID="stage-456"');
+    expect(args).toContain('shell_environment_policy.inherit="none"');
+  });
+
   it('uses ephemeral JSON mode and an explicit output artifact', () => {
     const args = buildCodexArgs('/tmp/worktree', '/tmp/state/result.md', 'reviewer');
     expect(args.slice(0, 7)).toEqual([
