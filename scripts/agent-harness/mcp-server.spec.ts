@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it } from 'bun:test';
+import { Database } from 'bun:sqlite';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { handleGatewayRequest, type GatewayConfig } from './mcp-server';
+import { TaskStore } from './task-store';
 
 let root = '';
 afterEach(async () => {
@@ -79,6 +81,15 @@ describe('ACS Agent Tool Gateway', () => {
         cwd: protocolRoot, stdout: 'pipe', stderr: 'pipe',
       });
       expect(init.success).toBe(true);
+      const protocolFile = join(protocolRoot, 'packages/server/src/protocol.ts');
+      await mkdir(join(protocolRoot, 'packages/server/src'), { recursive: true });
+      await writeFile(protocolFile, 'export const protocol = true;');
+      const databasePath = join(protocolRoot, 'state.sqlite');
+      const database = new Database(databasePath, { create: true, strict: true });
+      const store = new TaskStore(database);
+      const task = store.create({ request: 'Test gateway audit protocol', branch: 'feat/mcp-protocol-test' });
+      const stage = store.stages(task.id)[0]!;
+      database.close();
       const serverPath = fileURLToPath(new URL('./mcp-server.ts', import.meta.url));
       const child = Bun.spawn([process.execPath, serverPath], {
         cwd: protocolRoot,
@@ -87,6 +98,10 @@ describe('ACS Agent Tool Gateway', () => {
           HOME: protocolRoot,
           HARNESS_ROLE: 'reviewer',
           HARNESS_FILE_SCOPES: '[]',
+          HARNESS_AUDIT_DB_PATH: databasePath,
+          HARNESS_STATE_ROOT: protocolRoot,
+          HARNESS_TASK_ID: task.id,
+          HARNESS_STAGE_ID: stage.id,
         },
         stdin: 'pipe',
         stdout: 'pipe',
@@ -100,12 +115,34 @@ describe('ACS Agent Tool Gateway', () => {
       const [output, exitCode] = await Promise.all([new Response(child.stdout).text(), child.exited]);
       expect(exitCode).toBe(0);
       const responses = output.trim().split('\n').map((line) => JSON.parse(line) as { id: number; result: { tools?: Array<{ name: string }>; protocolVersion?: string } });
-      expect(responses).toHaveLength(2);
+      expect(responses).toHaveLength(3);
       expect(responses[0]).toMatchObject({ id: 1, result: { protocolVersion: '2025-03-26' } });
       expect(responses[1]).toMatchObject({ id: 2, result: { tools: [{ name: 'read_file' }] } });
+      expect(responses[2]).toMatchObject({ id: 3, result: { isError: false } });
+      const auditDb = new Database(databasePath, { create: false, strict: true });
+      const auditRows = auditDb.query(\"SELECT type, from_status, to_status, error_code FROM harness_events WHERE task_id = ? AND type LIKE 'tool.%' ORDER BY id\")
+        .all(task.id) as Array<{ type: string; from_status: string; to_status: string; error_code: string }>;
+      auditDb.close();
+      expect(auditRows.map((row) => [row.type, row.from_status, row.to_status, row.error_code])).toEqual([
+        ['tool.requested', 'read_file', 'packages/server/src/protocol.ts', 'requested'],
+        ['tool.succeeded', 'read_file', 'packages/server/src/protocol.ts', 'succeeded'],
+      ]);
     } finally {
       await rm(protocolRoot, { recursive: true, force: true });
     }
+  });
+
+  it('records tool requests and outcomes without recording file contents', async () => {
+    const base = await fixture('reviewer');
+    const events: Array<{ tool: string; resource: string; outcome: string }> = [];
+    const config: GatewayConfig = { ...base, audit: (event) => { events.push(event); } };
+    const response = await handleGatewayRequest(request(17, 'tools/call', {
+      name: 'read_file', arguments: { path: 'packages/server/src/service.ts' },
+    }), config);
+    expect(response?.result).toMatchObject({ isError: false });
+    expect(events.map((event) => event.outcome)).toEqual(['requested', 'succeeded']);
+    expect(events.every((event) => event.resource === 'packages/server/src/service.ts')).toBe(true);
+    expect(JSON.stringify(events)).not.toContain('export const value');
   });
 
   it('allows scoped feature writes atomically', async () => {
