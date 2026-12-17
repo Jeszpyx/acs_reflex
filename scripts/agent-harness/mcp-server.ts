@@ -256,7 +256,7 @@ async function runCheck(check: CheckName, repositoryRoot: string): Promise<strin
 }
 
 function containsCredentialMaterial(value: string): boolean {
-  return /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,})\b|\bBearer\s+[A-Za-z0-9._~+/-]{24,}/i.test(value);
+  return /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,})\b|\bBearer\s+[A-Za-z0-9._~+/-]{24,}|\bBasic\s+[A-Za-z0-9+/=]{16,}|\bAuthorization\s*[:=]\s*['"][^'"\r\n]{8,}['"]/i.test(value);
 }
 
 function redact(value: string): string {
