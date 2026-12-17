@@ -7,8 +7,12 @@ import { GitWorktreeManager } from './worktree-manager';
 import { FeatureOrchestrator } from './orchestrator';
 import { verifyGitHubAcceptance } from './github-evidence';
 const databasePath = resolve(process.env.AGENT_HARNESS_DB ?? '.agent-harness/state.sqlite');
-await mkdir(dirname(databasePath), { recursive: true, mode: 0o700 });
-if (process.platform !== 'win32') await chmod(dirname(databasePath), 0o700);
+const stateDirectoryPath = resolve(process.env.AGENT_HARNESS_STATE_DIR ?? dirname(databasePath));
+if (dirname(databasePath) !== stateDirectoryPath) {
+  throw new Error('AGENT_HARNESS_DB must be directly inside AGENT_HARNESS_STATE_DIR');
+}
+await mkdir(stateDirectoryPath, { recursive: true, mode: 0o700 });
+if (process.platform !== 'win32') await chmod(stateDirectoryPath, 0o700);
 const db = new Database(databasePath, { create: true, strict: true });
 if (process.platform !== 'win32') await chmod(databasePath, 0o600);
 const store = new TaskStore(db);
@@ -51,7 +55,7 @@ try {
       const orchestrator = new FeatureOrchestrator({
         store,
         codexHome,
-        stateDirectory: process.env.AGENT_HARNESS_STATE_DIR ?? dirname(databasePath),
+        stateDirectory: stateDirectoryPath,
         auditDatabasePath: databasePath,
         workerId: process.env.AGENT_HARNESS_WORKER_ID ?? 'worker-1',
       });
@@ -118,7 +122,7 @@ try {
         throw new Error('worktree changed during GitHub CI verification; acceptance was not recorded');
       }
 
-      const stateRoot = resolve(process.env.AGENT_HARNESS_STATE_DIR ?? dirname(databasePath));
+      const stateRoot = stateDirectoryPath;
       const relativePath = `tasks/${id}/github-ci-${evidence.workflowRunId}.json`;
       const evidencePath = resolve(stateRoot, relativePath);
       const rel = relative(stateRoot, evidencePath);
