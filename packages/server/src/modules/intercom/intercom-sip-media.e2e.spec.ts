@@ -40,6 +40,12 @@ const CREDENTIALS = { login: 'admin', password: 'Fake-Passw0rd-89' };
 const SIP_PASSWORD = 'Fake-Sip-Passw0rd';
 const TALK: IntercomTalkSettings = { ...DEFAULT_INTERCOM_TALK_SETTINGS, silenceMs: 60_000, tickMs: 100 };
 const CALLS: IntercomCallSettings = { ringTimeoutMs: 30_000, admitDelayMs: 0 };
+// E2E проверяет переход RTSP ↔ SIP, а не production retry SLA: используем короткие детерминированные интервалы.
+const MEDIA: IntercomMediaSettings = {
+  ...DEFAULT_INTERCOM_MEDIA_SETTINGS,
+  reconnectDelaysMs: [50, 100, 200],
+  rtspTimeouts: { connectMs: 1_000, requestMs: 500, silenceMs: 1_000, teardownMs: 200 },
+};
 
 interface Preview {
   readonly frames: MediaFrame[];
@@ -84,7 +90,9 @@ describe('Медиа SIP-вызова (e2e)', () => {
           .overrideProvider(INTERCOM_TALK_SETTINGS)
           .useValue(TALK)
           .overrideProvider(INTERCOM_CALL_SETTINGS)
-          .useValue(CALLS),
+          .useValue(CALLS)
+          .overrideProvider(INTERCOM_MEDIA_SETTINGS)
+          .useValue(MEDIA),
     });
     admin = await e2e.operator(['devices.manage', 'intercom.manage', 'users.update']);
     anna = await e2e.operator();
