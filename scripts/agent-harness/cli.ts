@@ -125,7 +125,7 @@ Usage:
   bun scripts/agent-harness/cli.ts create "<feature request>" <feature-branch>
   bun scripts/agent-harness/cli.ts show <task-id>
   bun scripts/agent-harness/cli.ts prepare <task-id> <repository-root> <base-commit-sha>
-  bun scripts/agent-harness/cli.ts run <task-id>  # requires CODEX_HOME and AGENT_HARNESS_ISOLATED_OS_USER=1
+  bun scripts/agent-harness/cli.ts run <task-id>  # requires root-owned /etc/acs-agent-harness/isolation.json and CODEX_HOME
   bun scripts/agent-harness/cli.ts claim <task-id> <worker-id>
   bun scripts/agent-harness/cli.ts heartbeat <task-id> <worker-id>
   bun scripts/agent-harness/cli.ts complete <task-id> <stage-id> <worker-id> <exit-code> [error-code] [CONFIRM-MANUAL-STAGE-OVERRIDE]
