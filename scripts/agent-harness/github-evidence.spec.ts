@@ -12,6 +12,8 @@ const pr = {
 const run = {
   id: 123,
   name: 'CI',
+  path: '.github/workflows/ci.yml',
+  head_branch: 'feat/test-feature',
   head_sha: sha,
   run_number: 7,
   run_attempt: 1,
