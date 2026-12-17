@@ -18,7 +18,8 @@
 - Автоматический runner останавливается перед Acceptance. Завершить задачу можно только отдельной human-командой accept после проверки CI и review.
 - GitWorktreeManager создаёт отдельную feature branch и linked worktree от проверенного full commit SHA; main checkout не переключается. Путь worktree хранится в task state.
 - Required stdio MCP Tool Gateway: `read_file` для всех ролей, `write_file` только для Test Engineer/Implementation/Integration и фиксированный `run_check` (`typecheck`, `ui`, `docs`, `harness`) для Test Engineer/Implementation/Integration/QA. Все file operations проходят через `authorizeFileAccess`, file scopes, feature-branch prefix и deny rules для секретов, биометрии, production, миграций, ADR, plan и agent instructions.
-- Codex shell остаётся read-only для всех ролей; прямое редактирование через shell не разрешено. Gateway не предоставляет произвольное выполнение команд, DB tests, migrations, deployment или device operations.
+- Codex shell остаётся read-only для всех ролей; прямое редактирование через shell не разрешено. `shell_environment_policy.inherit=none` передаёт shell только явные PATH/HOME/TMPDIR/LANG/NO_COLOR; CODEX_HOME и токены не передаются дочерним shell-командам. Это не запрещает чтение других файлов, видимых тому же OS user, поэтому отдельный user/VM без секретов всё ещё обязателен.
+- Gateway не предоставляет произвольное выполнение команд, DB tests, migrations, deployment или device operations.
 
 ## Быстрый запуск
 
@@ -61,6 +62,7 @@ bun run agent:task accept <task-id> <worker-id> CONFIRM-CI-AND-REVIEW
 - Не используются --yolo, danger-full-access, --trust, user MCP servers или network enablement.
 - stdout/stderr агента не передаются оркестратору; сохраняется только final message с базовой redaction.
 - MCP gateway ограничивает чтение/запись 200 KiB на файл, выполняет атомарную замену, редактирует известные token patterns при чтении, отклоняет очевидный credential material при записи; `run_check` использует sanitized env без `CODEX_HOME`, DB URLs или production credentials.
+- Результаты MCP tool calls пока не сохраняются как отдельные append-only evidence records в TaskStore; текстовый ответ агента не заменяет независимую проверку.
 - CODEX_HOME должен быть отдельным каталогом с правами 0700 и отдельной учётной записью Codex. Orchestrator отказывается запускать worker без явного env attestation AGENT_HARNESS_ISOLATED_OS_USER=1.
 
 ### Обязательная изоляция хоста
@@ -89,7 +91,7 @@ Codex sandbox ограничивает команды и запись, но не
 ## Следующие обязательные компоненты
 
 1. Расширить allowlisted command gateway: запуск unit/integration/e2e/load tests только через disposable test DB, resource caps и реальные exit codes; никаких произвольных shell-команд.
-2. Проверяемые GitHub Actions evidence, привязанные к точному commit SHA, и автоматическая проверка обязательных checks перед human acceptance.
+2. Durable audit/evidence для каждого MCP tool call и проверяемые GitHub Actions results, привязанные к точному commit SHA; обязательные checks должны подтверждаться до human acceptance.
 3. Отдельные независимые Reviewer/QA providers или модели, evidence binding и отдельные read-only worktrees.
 4. Параллельный task graph с file ownership, лимитами ресурсов и concurrency tests.
 5. Durable approvals для DB migrations, production, deployment и устройств, привязанные к точному действию, устройству/окружению, параметрам, expiry и одноразовому использованию.
