@@ -24,7 +24,7 @@ const WRITE_ROLES = new Set<StageRole>(['test_engineer', 'implementation', 'inte
 const SECRET_NAME = /(^|\/)(\.env(?:\..*)?|[^/]*\.(?:pem|key|pfx|p12)|credentials?[^/]*|secrets?[^/]*)$/i;
 const PROTECTED_SEGMENTS = new Set(['.git', 'node_modules', 'generated', 'data', 'photos', 'secrets', 'private', 'biometric', 'biometrics', 'faces', 'face-templates']);
 const MIGRATION_PATH = /(^|\/)packages\/server\/prisma\/migrations(\/|$)/;
-const PRODUCTION_PATH = /(^|\/)(?:deploy\/(?:release|prod|production)|licenses\/private|\.github\/workflows|scripts\/agent-harness)(\/|$)/;
+const PRODUCTION_PATH = /(^|\/)(?:deploy\/(?:release|prod|production)|licenses\/private|\.github\/workflows|scripts\/agent-harness|docs\/(?:adr|plan)|AGENTS\.md)(\/|$)/;
 const FEATURE_BRANCH = /^(?:feat|fix|chore|docs|test|refactor|perf)\/[a-z0-9][a-z0-9._/-]*$/i;
 
 export async function authorizeFileAccess(request: FileAccessRequest): Promise<FileAccessResult> {
