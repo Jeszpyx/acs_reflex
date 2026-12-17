@@ -22,7 +22,8 @@ export class GitWorktreeManager {
     if (process.platform !== 'win32') await chmod(parent, 0o700);
     const canonicalParent = await realpath(parent);
     const parentInfo = await stat(canonicalParent);
-    if (!parentInfo.isDirectory() || parentInfo.uid !== process.geteuid() || (parentInfo.mode & 0o077) !== 0) {
+    const getEffectiveUid = process.geteuid;
+    if (typeof getEffectiveUid !== 'function' || !parentInfo.isDirectory() || parentInfo.uid !== getEffectiveUid() || (parentInfo.mode & 0o077) !== 0) {
       throw new Error('worktree parent must be worker-owned and have mode 0700');
     }
     if (isWithin(root, canonicalParent) || isWithin(canonicalParent, root)) {
