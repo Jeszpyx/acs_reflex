@@ -21,6 +21,10 @@ export class GitWorktreeManager {
     await mkdir(parent, { recursive: true, mode: 0o700 });
     if (process.platform !== 'win32') await chmod(parent, 0o700);
     const canonicalParent = await realpath(parent);
+    const parentInfo = await stat(canonicalParent);
+    if (!parentInfo.isDirectory() || parentInfo.uid !== process.geteuid() || (parentInfo.mode & 0o077) !== 0) {
+      throw new Error('worktree parent must be worker-owned and have mode 0700');
+    }
     if (isWithin(root, canonicalParent) || isWithin(canonicalParent, root)) {
       throw new Error('worktree parent must be separate from the main repository');
     }
