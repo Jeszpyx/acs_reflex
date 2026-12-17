@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
-import { chmod, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { runCodexStage } from './codex-adapter';
+import { assertHostIsolation } from './host-isolation';
 import { TaskStore, STAGES, type StageKey, type TaskRecord } from './task-store';
 
 const LEASE_MS = 15 * 60_000;
@@ -34,9 +35,11 @@ export class FeatureOrchestrator {
 
   async run(taskId: string): Promise<TaskRecord> {
     if (!/^[A-Za-z0-9._:-]{1,80}$/.test(this.workerId)) throw new Error('workerId must be a safe identifier');
+    const initialTask = this.store.get(taskId);
+    if (!initialTask) throw new Error('task not found');
+    if (!initialTask.worktreePath) throw new Error('task has no prepared worktree; run prepare first');
     const stateDirectory = resolve(this.stateDirectory);
-    await mkdir(stateDirectory, { recursive: true, mode: 0o700 });
-    if (process.platform !== 'win32') await chmod(stateDirectory, 0o700);
+    await assertHostIsolation({ worktreePath: initialTask.worktreePath, codexHome: this.codexHome, stateDirectory });
     const stateRoot = await realpath(stateDirectory);
 
     for (let cycle = 0; cycle < MAX_CYCLES; cycle += 1) {
