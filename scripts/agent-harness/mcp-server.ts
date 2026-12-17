@@ -261,6 +261,8 @@ function containsCredentialMaterial(value: string): boolean {
 
 function redact(value: string): string {
   return value
+    .replace(/(\bAuthorization\s*[:=]\s*)(['"])[^'"\r\n]{8,}\2/gi, '$1[REDACTED]')
+    .replace(/\bBasic\s+[A-Za-z0-9+/=]{16,}/gi, 'Basic [REDACTED]')
     .replace(/\bBearer\s+[A-Za-z0-9._~+/-]+=*/gi, 'Bearer [REDACTED]')
     .replace(/\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{16,})\b/g, '[REDACTED_TOKEN]')
     .replace(/(\b(?:password|passwd|pin|secret|api[_-]?key|access[_-]?token|refresh[_-]?token)\b\s*[:=]\s*)(['"])[^'"\r\n]{3,}\2/gi, '$1[REDACTED]')
