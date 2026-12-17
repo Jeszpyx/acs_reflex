@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { parseHostIsolationConfig } from './host-isolation';
 
 const valid = {
-  version: 1,
+  version: 1 as const,
   workerUid: 1201,
   workerGid: 1201,
   worktreeRoot: '/var/lib/acs-agent/worktrees',
