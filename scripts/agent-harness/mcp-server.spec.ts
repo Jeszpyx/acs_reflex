@@ -109,7 +109,8 @@ describe('ACS Agent Tool Gateway', () => {
       });
       child.stdin.write(
         JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' }) + '\n' +
-        JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }) + '\n',
+        JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }) + '\n' +
+        JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'read_file', arguments: { path: 'packages/server/src/protocol.ts' } } }) + '\n',
       );
       child.stdin.end();
       const [output, exitCode] = await Promise.all([new Response(child.stdout).text(), child.exited]);
