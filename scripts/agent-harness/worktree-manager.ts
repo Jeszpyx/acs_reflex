@@ -10,7 +10,7 @@ export interface WorktreeResult {
 export class GitWorktreeManager {
   async create(repositoryRoot: string, taskId: string, branch: string, baseSha: string): Promise<WorktreeResult> {
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(taskId)) throw new Error('taskId must be a safe identifier');
-    if (!/^(feat|fix|chore|refactor|docs|test|agent)\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(branch) ||
+    if (!/^(feat|fix|chore|refactor|docs|test|agent|perf)\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(branch) ||
         branch.includes('..') || branch.includes('//')) {
       throw new Error('worktree branch must be a namespaced feature branch');
     }
