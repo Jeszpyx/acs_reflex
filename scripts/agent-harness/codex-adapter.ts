@@ -47,8 +47,6 @@ export async function runCodexStage(input: CodexRunInput): Promise<CodexRunResul
   }
 
   const stateDirectory = resolve(input.stateDirectory);
-  await mkdir(stateDirectory, { recursive: true, mode: 0o700 });
-  if (process.platform !== 'win32') await chmod(stateDirectory, 0o700);
   const stateReal = await realpath(stateDirectory);
   if (isWithin(worktree, stateReal)) throw new Error('Harness state directory must be outside the agent worktree');
   await assertHostIsolation({ worktreePath: worktree, codexHome, stateDirectory: stateReal });
