@@ -22,8 +22,11 @@ describe('Codex adapter sandbox policy', () => {
 
   it('requires the ACS MCP gateway and passes only role and scoped paths', () => {
     const args = buildCodexArgs('/worktree', '/state/result.md', 'implementation');
-    expect(args).toContain('mcp_servers.acs_gateway.enabled_tools=["read_file","write_file"]');
+    expect(args).toContain('mcp_servers.acs_gateway.enabled_tools=["read_file","write_file","run_check"]');
     expect(args).toContain('mcp_servers.acs_gateway.required=true');
+    expect(args).toContain('shell_environment_policy.inherit="none"');
+    expect(args).toContain('shell_environment_policy.set.HOME="/tmp/acs-agent-shell-home"');
+    expect(args.some((arg) => arg.includes('CODEX_HOME'))).toBe(false);
     expect(args).toContain('mcp_servers.acs_gateway.default_tools_approval_mode="auto"');
     expect(args).toContain('mcp_servers.acs_gateway.env.HARNESS_ROLE="implementation"');
     expect(args.some((arg) => arg.includes('mcp_servers.acs_gateway.args=["scripts/agent-harness/mcp-server.ts"]'))).toBe(true);
