@@ -22,6 +22,7 @@ import {
 import { AppConfigService } from '../../config/app-config.service';
 import { PrismaService } from '../../database/prisma.service';
 import { EventsArchiveState } from '../events/events-archive-state';
+import { STORAGE_CLOCK, type StorageClock } from './storage-clock';
 import { SYSTEM_METRICS_SOURCE, type SystemMetricsSource } from '../system/metrics/system-metrics.source';
 import type { DayFoldersMeasure } from './day-folders';
 import { StorageFilesRegistry } from './storage-files.registry';
@@ -54,6 +55,7 @@ export class StorageUsageService {
     private readonly config: AppConfigService,
     @Inject(SYSTEM_METRICS_SOURCE) private readonly system: SystemMetricsSource,
     private readonly archive: EventsArchiveState,
+    @Inject(STORAGE_CLOCK) private readonly clock: StorageClock,
   ) {}
 
   /**
@@ -153,7 +155,7 @@ export class StorageUsageService {
    * **уменьшается**, — предпросмотр уборки с новым сроком; у остальных — `null`.
    * Срок 0 у оригиналов меньше любого — «удалится всё».
    */
-  async preview(prev: StorageSettingsValues, next: StorageSettingsValues, now: number = Date.now()): Promise<StoragePreview> {
+  async preview(prev: StorageSettingsValues, next: StorageSettingsValues, now: number = this.clock.now().getTime()): Promise<StoragePreview> {
     const previews = await Promise.all(
       STORAGE_FILE_STORES.map((store): Promise<StorageSweepPreview | null> => {
         const field = STORAGE_FILE_STORE_FIELDS[store];

@@ -167,6 +167,7 @@ describe('StorageUsageService', () => {
       null as never,
       null as never,
       null as never,
+      { now: () => new Date(NOW) } as never,
     );
     return { usage, fakes };
   }

@@ -106,8 +106,8 @@ describe('Видео терминала: поток GET /intercom/:deviceId/medi
 
   beforeAll(async () => {
     main = await terminal('DS-MEDIA-0175');
-    // P-кадры по 12 КБ (300 КБ/с): буферы сокета не читающего зрителя забиваются за секунду-две.
-    slow = await terminal('DS-MEDIA-SLOW', { pFrameBytes: 12_000 });
+    // P-кадры больше highWaterMark HTTP-ответа: backpressure воспроизводится детерминированно.
+    slow = await terminal('DS-MEDIA-SLOW', { pFrameBytes: 32_000 });
     wrongPassword = await terminal('DS-MEDIA-AUTH', { password: 'Other-Passw0rd-1' });
     e2e = await createE2eApp('intercom-media', {
       override: (builder) =>

@@ -48,6 +48,9 @@ jobs:
       - name: Типы
         run: bun run typecheck
 
+      - name: Тесты проверки локализации
+        run: bun test scripts/check-ui-localization.spec.ts
+
       - name: Русские строки только в словарях
         # AST проверяет строковые литералы и JSX, не считая комментарии пользовательским текстом.
         run: bun scripts/check-ui-localization.ts

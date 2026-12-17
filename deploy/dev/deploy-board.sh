@@ -142,7 +142,10 @@ echo "  готово"
 # Пакет — до платы: если выпуска нет, незачем трогать плату.
 if [[ "$RELEASE_MODE" == true ]]; then
   if [[ -z "$RELEASE_VERSION" ]]; then
-    PACKAGE=$(ls -t dist-release/reflex-*.tar.gz 2>/dev/null | grep -v -- '-dev\.' | head -n 1 || true)
+PACKAGE=$(
+      find dist-release -maxdepth 1 -type f -name 'reflex-*.tar.gz' ! -name '*-dev.*' \
+        -printf '%T@ %p\n' 2>/dev/null | sort -nr | sed -n '1s/^[^ ]* //p'
+    )
     [[ -n "$PACKAGE" ]] || die "в dist-release/ нет выпуска — сначала bun run release"
   else
     PACKAGE="dist-release/reflex-$RELEASE_VERSION.tar.gz"

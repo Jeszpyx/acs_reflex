@@ -79,7 +79,7 @@ compose() {
     return
   fi
   # Без файла профиля база поднялась бы с настройками для 2 ГБ.
-  [[ -f "$PG_MEMORY_CONF" ]] || apply_memory_profile
+  [[ -f "$PG_MEMORY_CONF" ]] || apply_memory_profile ""
   (cd "$APP_DIR" && docker compose --env-file "$POSTGRES_ENV" \
     -f docker-compose.yml -f deploy/postgres/docker-compose.pi.yml "$@")
 }
