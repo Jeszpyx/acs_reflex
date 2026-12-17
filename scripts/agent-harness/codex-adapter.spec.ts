@@ -29,6 +29,8 @@ describe('Codex adapter sandbox policy', () => {
     expect(args.some((arg) => arg.includes('CODEX_HOME'))).toBe(false);
     expect(args).toContain('mcp_servers.acs_gateway.default_tools_approval_mode="auto"');
     expect(args).toContain('mcp_servers.acs_gateway.env.HARNESS_ROLE="implementation"');
+    expect(args).toContain('mcp_servers.acs_gateway.env.HOME="/tmp/acs-agent-shell-home"');
+    expect(args).toContain('mcp_servers.acs_gateway.env.TMPDIR="/tmp/acs-agent-shell-home/tmp"');
     expect(args.some((arg) => arg.includes('mcp_servers.acs_gateway.args=["scripts/agent-harness/mcp-server.ts"]'))).toBe(true);
     expect(args.some((arg) => arg.includes('packages/server/src'))).toBe(true);
   });
