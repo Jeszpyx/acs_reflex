@@ -57,6 +57,8 @@ describe('Agent Harness file policy', () => {
       { candidatePath: 'docs/adr/0001-example.md', operation: 'write' as const },
       { candidatePath: 'docs/plan/AGENTS.md', operation: 'write' as const },
       { candidatePath: 'AGENTS.md', operation: 'write' as const },
+      { candidatePath: 'docs/engineering/agent-harness/RUNTIME.md', operation: 'write' as const },
+      { candidatePath: '.agents/skills/docs-research/SKILL.md', operation: 'write' as const },
       { candidatePath: '../outside.txt', operation: 'read' as const },
     ];
     for (const request of requests) {
