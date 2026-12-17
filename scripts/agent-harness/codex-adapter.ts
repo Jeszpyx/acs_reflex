@@ -61,8 +61,8 @@ export async function runCodexStage(input: CodexRunInput): Promise<CodexRunResul
   const shellHome = resolve(stateReal, `shell-home-${randomUUID()}`);
   await mkdir(join(shellHome, 'tmp'), { recursive: true, mode: 0o700 });
   if (process.platform !== 'win32') await chmod(shellHome, 0o700);
-  const args = buildCodexArgs(worktree, outputPath, input.role, shellHome, env.PATH ?? '/usr/bin:/bin');
   const env = isolatedEnvironment(codexHome, executable);
+  const args = buildCodexArgs(worktree, outputPath, input.role, shellHome, env.PATH ?? '/usr/bin:/bin');
   const startedAt = performance.now();
   const child = Bun.spawn([executable, ...args], {
     cwd: worktree,
