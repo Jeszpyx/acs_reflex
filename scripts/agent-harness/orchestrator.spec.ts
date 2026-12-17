@@ -36,8 +36,6 @@ describe('FeatureOrchestrator stage result protocol', () => {
     const store = new TaskStore(db);
     const task = store.create({ request: 'Implement feature: test orchestrator lifecycle', branch: 'feat/test-orchestrator' });
     store.attachWorktree(task.id, join(temporaryDirectory, 'worktree'));
-    const previousIsolation = process.env.AGENT_HARNESS_ISOLATED_OS_USER;
-    process.env.AGENT_HARNESS_ISOLATED_OS_USER = '1';
     const roles: string[] = [];
     const fakeRunner: typeof runCodexStage = async ({ role }) => {
       roles.push(role);
@@ -62,8 +60,6 @@ describe('FeatureOrchestrator stage result protocol', () => {
       expect(result.status).toBe('queued');
       expect(store.stages(task.id).at(-1)?.status).toBe('pending');
     } finally {
-      if (previousIsolation === undefined) delete process.env.AGENT_HARNESS_ISOLATED_OS_USER;
-      else process.env.AGENT_HARNESS_ISOLATED_OS_USER = previousIsolation;
       db.close();
     }
   });
