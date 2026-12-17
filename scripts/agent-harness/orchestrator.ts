@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
-import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { runCodexStage } from './codex-adapter';
 import { assertHostIsolation } from './host-isolation';
 import { TaskStore, STAGES, type StageKey, type TaskRecord } from './task-store';
@@ -15,6 +15,8 @@ export interface OrchestratorOptions {
   readonly codexHome: string;
   readonly stateDirectory: string;
   readonly workerId: string;
+  readonly auditDatabasePath?: string;
+  readonly verifyHostIsolation?: typeof assertHostIsolation;
   readonly runStage?: typeof runCodexStage;
 }
 
@@ -23,6 +25,8 @@ export class FeatureOrchestrator {
   private readonly codexHome: string;
   private readonly stateDirectory: string;
   private readonly workerId: string;
+  private readonly auditDatabasePath: string;
+  private readonly verifyHostIsolation: typeof assertHostIsolation;
   private readonly runStage: typeof runCodexStage;
 
   constructor(options: OrchestratorOptions) {
@@ -30,6 +34,8 @@ export class FeatureOrchestrator {
     this.codexHome = options.codexHome;
     this.stateDirectory = options.stateDirectory;
     this.workerId = options.workerId;
+    this.auditDatabasePath = resolve(options.auditDatabasePath ?? join(options.stateDirectory, 'state.sqlite'));
+    this.verifyHostIsolation = options.verifyHostIsolation ?? assertHostIsolation;
     this.runStage = options.runStage ?? runCodexStage;
   }
 
@@ -39,7 +45,7 @@ export class FeatureOrchestrator {
     if (!initialTask) throw new Error('task not found');
     if (!initialTask.worktreePath) throw new Error('task has no prepared worktree; run prepare first');
     const stateDirectory = resolve(this.stateDirectory);
-    await assertHostIsolation({ worktreePath: initialTask.worktreePath, codexHome: this.codexHome, stateDirectory });
+    await this.verifyHostIsolation({ worktreePath: initialTask.worktreePath, codexHome: this.codexHome, stateDirectory });
     const stateRoot = await realpath(stateDirectory);
 
     for (let cycle = 0; cycle < MAX_CYCLES; cycle += 1) {
@@ -64,6 +70,9 @@ export class FeatureOrchestrator {
           worktreePath: task.worktreePath,
           codexHome: this.codexHome,
           stateDirectory: stateRoot,
+          taskId: task.id,
+          stageId: claim.stage.id,
+          auditDatabasePath: this.auditDatabasePath,
           role: claim.stage.role,
           prompt: await this.buildPrompt(task, claim.stage.key, stateRoot),
           timeoutMs: 20 * 60_000,
