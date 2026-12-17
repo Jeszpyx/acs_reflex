@@ -40,12 +40,6 @@ const CREDENTIALS = { login: 'admin', password: 'Fake-Passw0rd-89' };
 const SIP_PASSWORD = 'Fake-Sip-Passw0rd';
 const TALK: IntercomTalkSettings = { ...DEFAULT_INTERCOM_TALK_SETTINGS, silenceMs: 60_000, tickMs: 100 };
 const CALLS: IntercomCallSettings = { ringTimeoutMs: 30_000, admitDelayMs: 0 };
-// E2E проверяет переход RTSP ↔ SIP, а не production retry SLA: используем короткие детерминированные интервалы.
-const MEDIA: IntercomMediaSettings = {
-  ...DEFAULT_INTERCOM_MEDIA_SETTINGS,
-  reconnectDelaysMs: [50, 100, 200],
-  rtspTimeouts: { connectMs: 1_000, requestMs: 500, silenceMs: 1_000, teardownMs: 200 },
-};
 
 interface Preview {
   readonly frames: MediaFrame[];
@@ -90,9 +84,7 @@ describe('Медиа SIP-вызова (e2e)', () => {
           .overrideProvider(INTERCOM_TALK_SETTINGS)
           .useValue(TALK)
           .overrideProvider(INTERCOM_CALL_SETTINGS)
-          .useValue(CALLS)
-          .overrideProvider(INTERCOM_MEDIA_SETTINGS)
-          .useValue(MEDIA),
+          .useValue(CALLS),
     });
     admin = await e2e.operator(['devices.manage', 'intercom.manage', 'users.update']);
     anna = await e2e.operator();
@@ -547,9 +539,11 @@ describe('Подмена источника видео (e2e)', () => {
       () => rtsp.openConnections === 0 && live.frames.slice(switched).some((frame) => frame.type === MEDIA_FRAME_TYPES.keyframe),
       4_000,
     );
+    // Снимок до hangup: reconnecting отправляется синхронно при clearSource,
+    // до того как состояние вызова станет calls === 0.
+    const after = live.frames.length;
     expect((await anna.post(`/intercom/calls/${view.callId}/hangup`)).status).toBe(204);
     await until(() => engine().state.calls === 0);
-    const after = live.frames.length;
     await until(() => {
       const fresh = live.frames.slice(after);
       return (
