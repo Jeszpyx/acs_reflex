@@ -50,6 +50,8 @@ describe('FeatureOrchestrator stage result protocol', () => {
         codexHome: join(temporaryDirectory, 'codex-home'),
         stateDirectory: join(temporaryDirectory, 'state'),
         workerId: 'test-worker',
+        auditDatabasePath: join(temporaryDirectory, 'state.sqlite'),
+        verifyHostIsolation: async () => undefined,
         runStage: fakeRunner,
       });
       const result = await orchestrator.run(task.id);
