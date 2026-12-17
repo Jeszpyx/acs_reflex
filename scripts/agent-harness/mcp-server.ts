@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { chmod, mkdtemp, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { Database } from 'bun:sqlite';
+import { chmod, lstat, mkdtemp, mkdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
-import { isAbsolute, join, relative } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import type { StageRole } from './task-store';
 import { authorizeFileAccess, type FileScope } from './file-policy';
@@ -25,11 +26,17 @@ const DEFAULT_SCOPES = [
   'docs',
 ] as const;
 
+export interface GatewayAuditEvent {
+  readonly tool: string;
+  readonly resource: string;
+  readonly outcome: 'requested' | 'succeeded' | 'denied';
+}
 export interface GatewayConfig {
   readonly repositoryRoot: string;
   readonly role: StageRole;
   readonly branch: string;
   readonly scope: FileScope;
+  readonly audit?: (event: GatewayAuditEvent) => void;
 }
 interface JsonRpcRequest {
   readonly jsonrpc: '2.0';
@@ -93,10 +100,14 @@ export async function handleGatewayRequest(request: JsonRpcRequest, config: Gate
   if (typeof name !== 'string' || typeof args !== 'object' || args === null || Array.isArray(args)) {
     return { jsonrpc: '2.0', id: request.id ?? null, error: { code: -32602, message: 'invalid tool call parameters' } };
   }
+  const auditEvent = { tool: safeAuditValue(name), resource: auditResource(name, args as Record<string, unknown>) };
   try {
+    config.audit?.({ ...auditEvent, outcome: 'requested' });
     const result = await callTool(name, args as Record<string, unknown>, config);
+    config.audit?.({ ...auditEvent, outcome: 'succeeded' });
     return { jsonrpc: '2.0', id: request.id ?? null, result: { content: [{ type: 'text', text: result }], isError: false } };
   } catch (error) {
+    config.audit?.({ ...auditEvent, outcome: 'denied' });
     const message = error instanceof Error ? error.message : 'tool call failed';
     return { jsonrpc: '2.0', id: request.id ?? null, result: { content: [{ type: 'text', text: message }], isError: true } };
   }
@@ -270,20 +281,81 @@ function redact(value: string): string {
     .replace(/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g, '[REDACTED_PRIVATE_KEY]');
 }
 
+function safeAuditValue(value: string): string {
+  return value.replace(/[^A-Za-z0-9_.-]/g, '_').slice(0, 64) || 'unknown';
+}
+
+function auditResource(tool: string, args: Record<string, unknown>): string {
+  const raw = tool === 'run_check' ? args.check : args.path;
+  if (typeof raw !== 'string') return '';
+  return raw.replace(/[\\u0000-\\u001f]/g, '').slice(0, 512);
+}
+
+function isWithin(parent: string, candidate: string): boolean {
+  const rel = relative(parent, candidate);
+  return rel === '' || (rel !== '..' && !rel.startsWith('..' + sep) && !isAbsolute(rel));
+}
+
 async function runStdioServer(): Promise<void> {
   const config = gatewayConfigFromEnvironment();
+  const auditDatabasePath = process.env.HARNESS_AUDIT_DB_PATH;
+  const stateRootPath = process.env.HARNESS_STATE_ROOT;
+  const taskId = process.env.HARNESS_TASK_ID;
+  const stageId = process.env.HARNESS_STAGE_ID;
+  if (!auditDatabasePath || !stateRootPath || !taskId || !stageId ||
+      !isAbsolute(auditDatabasePath) || !isAbsolute(stateRootPath) ||
+      !/^[A-Za-z0-9._:-]{1,80}$/.test(taskId) || !/^[A-Za-z0-9._:-]{1,80}$/.test(stageId)) {
+    throw new Error('MCP gateway requires task-scoped durable audit configuration');
+  }
+  const auditInfo = await lstat(auditDatabasePath).catch(() => null);
+  if (!auditInfo?.isFile() || auditInfo.isSymbolicLink() || (auditInfo.mode & 0o077) !== 0) {
+    throw new Error('Harness audit database must be a private regular file');
+  }
+  const [auditPath, stateRoot] = await Promise.all([realpath(auditDatabasePath), realpath(stateRootPath)]);
+  if (!isWithin(stateRoot, auditPath)) throw new Error('Harness audit database is outside the private state directory');
+  const stateInfo = await stat(stateRoot);
+  const getEffectiveUid = process.geteuid;
+  if (!stateInfo.isDirectory() || (stateInfo.mode & 0o077) !== 0 ||
+      typeof getEffectiveUid !== 'function' || auditInfo.uid !== getEffectiveUid()) {
+    throw new Error('Harness state directory or audit database ownership is invalid');
+  }
+
+  const auditDb = new Database(auditPath, { create: false, strict: true });
+  auditDb.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
+  const stageExists = auditDb.query('SELECT 1 AS yes FROM harness_stages WHERE id = ? AND task_id = ?')
+    .get(stageId, taskId) as { yes: number } | null;
+  if (!stageExists) {
+    auditDb.close();
+    throw new Error('MCP audit stage does not belong to the task');
+  }
+  const auditedConfig: GatewayConfig = {
+    ...config,
+    audit: (event) => {
+      auditDb.query(`INSERT INTO harness_events
+        (task_id, stage_id, type, actor, from_status, to_status, error_code, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(
+        taskId, stageId, 'tool.' + event.outcome, config.role, event.tool,
+        event.resource, event.outcome, new Date().toISOString(),
+      );
+    },
+  };
+
   const input = createInterface({ input: process.stdin, crlfDelay: Infinity });
-  for await (const line of input) {
-    if (!line.trim()) continue;
-    let request: JsonRpcRequest;
-    try {
-      request = JSON.parse(line) as JsonRpcRequest;
-    } catch {
-      process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'parse error' } }) + '\n');
-      continue;
+  try {
+    for await (const line of input) {
+      if (!line.trim()) continue;
+      let request: JsonRpcRequest;
+      try {
+        request = JSON.parse(line) as JsonRpcRequest;
+      } catch {
+        process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'parse error' } }) + '\\n');
+        continue;
+      }
+      const response = await handleGatewayRequest(request, auditedConfig);
+      if (response) process.stdout.write(JSON.stringify(response) + '\\n');
     }
-    const response = await handleGatewayRequest(request, config);
-    if (response) process.stdout.write(JSON.stringify(response) + '\n');
+  } finally {
+    auditDb.close();
   }
 }
 
