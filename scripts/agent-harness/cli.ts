@@ -122,7 +122,7 @@ try {
       const rel = relative(stateRoot, evidencePath);
       if (isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep)) throw new Error('CI evidence path escaped Harness state');
       await mkdir(dirname(evidencePath), { recursive: true, mode: 0o700 });
-      const evidenceContent = JSON.stringify(evidence, null, 2) + '\\n';
+      const evidenceContent = JSON.stringify(evidence, null, 2) + '\n';
       await writeFile(evidencePath, evidenceContent, { encoding: 'utf8', mode: 0o600 });
       const evidenceSha = createHash('sha256').update(evidenceContent).digest('hex');
       store.recordArtifact(id, acceptance.id, 'github_ci_evidence', relativePath, evidenceSha, worker);
