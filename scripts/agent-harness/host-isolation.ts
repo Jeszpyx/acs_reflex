@@ -90,7 +90,7 @@ export function parseHostIsolationConfig(raw: string): HostIsolationConfig {
   }
   for (const key of ['worktreeRoot', 'codexHomeRoot', 'stateRoot', 'gitCommonDir'] as const) {
     const path = item[key];
-    if (typeof path !== 'string' || !isAbsolute(path) || /[\\u0000-\\u001f]/.test(path) || resolve(path) !== path) {
+    if (typeof path !== 'string' || !isAbsolute(path) || /[\u0000-\u001f]/.test(path) || resolve(path) !== path) {
       throw new Error(`Harness isolation config ${key} must be a canonical absolute path`);
     }
   }
