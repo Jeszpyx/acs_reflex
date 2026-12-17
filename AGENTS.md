@@ -16,6 +16,7 @@
 | Текущий этап, статус шагов | [PROGRESS.md](docs/plan/PROGRESS.md) → план этапа [stage7-launch.md](docs/plan/stage7-launch.md) |
 | Задание шага | `docs/plan/steps/NNN-*.md` (шаги 85–129 — раздел «Шаги» в [stage2-devices.md](docs/plan/stage2-devices.md#шаги)) |
 | Как выполнять шаг, как запускать агентов | [AGENTS.md](docs/plan/AGENTS.md) (агенту) · [WORKFLOW.md](docs/plan/WORKFLOW.md) (человеку) |
+| Правила агентной работы и границы полномочий | [OPERATING_RULES.md](docs/engineering/agent-harness/OPERATING_RULES.md) |
 | Как устроена система | [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Модуль, который трогаешь | оглавление `docs/modules/<модуль>.md` ([список](docs/modules/)), затем нужная часть |
 | Таблицы, ограничения БД | [DATA_MODEL.md](docs/DATA_MODEL.md) + `packages/server/prisma/schema.prisma` |
