@@ -1,9 +1,11 @@
-import { chmod, mkdir } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { chmod, mkdir, writeFile } from 'node:fs/promises';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { createHash } from 'node:crypto';
 import { Database } from 'bun:sqlite';
 import { TaskStore } from './task-store';
 import { GitWorktreeManager } from './worktree-manager';
 import { FeatureOrchestrator } from './orchestrator';
+import { verifyGitHubAcceptance } from './github-evidence';
 const databasePath = resolve(process.env.AGENT_HARNESS_DB ?? '.agent-harness/state.sqlite');
 await mkdir(dirname(databasePath), { recursive: true, mode: 0o700 });
 if (process.platform !== 'win32') await chmod(dirname(databasePath), 0o700);
@@ -91,18 +93,38 @@ try {
     case 'accept': {
       const [id, worker, confirmation] = args;
       if (!id || !worker || confirmation !== 'CONFIRM-CI-AND-REVIEW') usage();
+      const task = store.get(id);
+      if (!task?.worktreePath) throw new Error('task and prepared worktree are required for acceptance');
       const stages = store.stages(id);
       const acceptance = stages.find((stage) => stage.key === 'acceptance');
       if (!acceptance || acceptance.status !== 'pending' || !stages.filter((stage) => stage.key !== 'acceptance').every((stage) => stage.status === 'passed')) {
         throw new Error('all implementation, review and QA stages must pass before human acceptance');
       }
+
+      const branch = gitOutput(task.worktreePath, ['branch', '--show-current']);
+      if (branch !== task.branch) throw new Error('worktree branch does not match the task branch');
+      const commitSha = gitOutput(task.worktreePath, ['rev-parse', 'HEAD']);
+      const repository = process.env.AGENT_HARNESS_GITHUB_REPO;
+      const token = process.env.AGENT_HARNESS_GITHUB_TOKEN ?? process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN;
+      if (!repository || !token) throw new Error('AGENT_HARNESS_GITHUB_REPO and a read-only GitHub token are required');
+      const evidence = await verifyGitHubAcceptance({ repository, branch, commitSha, token });
+
+      const stateRoot = resolve(process.env.AGENT_HARNESS_STATE_DIR ?? dirname(databasePath));
+      const relativePath = `tasks/${id}/github-ci-${evidence.workflowRunId}.json`;
+      const evidencePath = resolve(stateRoot, relativePath);
+      const rel = relative(stateRoot, evidencePath);
+      if (isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep)) throw new Error('CI evidence path escaped Harness state');
+      await mkdir(dirname(evidencePath), { recursive: true, mode: 0o700 });
+      const evidenceContent = JSON.stringify(evidence, null, 2) + '\\n';
+      await writeFile(evidencePath, evidenceContent, { encoding: 'utf8', mode: 0o600 });
+      const evidenceSha = createHash('sha256').update(evidenceContent).digest('hex');
+      store.recordArtifact(id, acceptance.id, 'github_ci_evidence', relativePath, evidenceSha, worker);
+
       const claim = store.claimNext(id, worker);
-      if (!claim || claim.stage.key !== 'acceptance') {
-        throw new Error('task is not waiting for human acceptance');
-      }
+      if (!claim || claim.stage.key !== 'acceptance') throw new Error('task is not waiting for human acceptance');
       store.completeStage(id, claim.stage.id, worker, { exitCode: 0 });
       store.claimNext(id, worker);
-      console.log(JSON.stringify(store.get(id), null, 2));
+      console.log(JSON.stringify({ task: store.get(id), githubEvidence: evidence }, null, 2));
       break;
     }
     case 'cancel': {
@@ -117,6 +139,17 @@ try {
   }
 } finally {
   db.close();
+}
+
+function gitOutput(cwd: string, args: string[]): string {
+  const result = Bun.spawnSync(['git', '-C', cwd, ...args], {
+    cwd,
+    stdout: 'pipe',
+    stderr: 'ignore',
+    env: { PATH: process.env.PATH ?? '/usr/bin:/bin', HOME: '/nonexistent', GIT_CONFIG_NOSYSTEM: '1' },
+  });
+  if (!result.success) throw new Error(`git ${args[0]} failed during acceptance verification`);
+  return result.stdout.toString().trim();
 }
 
 function usage(): never {
