@@ -123,6 +123,7 @@ export function buildCodexArgs(worktree: string, outputPath: string, role: Stage
     '-c', 'mcp_servers.acs_gateway.cwd=' + JSON.stringify(worktree),
     '-c', 'mcp_servers.acs_gateway.env.HARNESS_ROLE=' + JSON.stringify(role),
     '-c', 'mcp_servers.acs_gateway.env.HARNESS_FILE_SCOPES=' + JSON.stringify(scopes),
+    '-c', 'mcp_servers.acs_gateway.enabled_tools=["read_file","write_file"]',
     '-c', 'mcp_servers.acs_gateway.required=true',
     '-c', 'mcp_servers.acs_gateway.default_tools_approval_mode="auto"',
     '-c', 'mcp_servers.acs_gateway.startup_timeout_sec=10',
