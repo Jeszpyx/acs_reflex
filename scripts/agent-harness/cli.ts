@@ -1,5 +1,5 @@
 import { chmod, mkdir, writeFile } from 'node:fs/promises';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { Database } from 'bun:sqlite';
 import { TaskStore } from './task-store';
@@ -103,11 +103,18 @@ try {
 
       const branch = gitOutput(task.worktreePath, ['branch', '--show-current']);
       if (branch !== task.branch) throw new Error('worktree branch does not match the task branch');
+      const dirty = gitOutput(task.worktreePath, ['status', '--porcelain=v1', '--untracked-files=all']);
+      if (dirty) throw new Error('worktree must be clean before CI acceptance');
       const commitSha = gitOutput(task.worktreePath, ['rev-parse', 'HEAD']);
       const repository = process.env.AGENT_HARNESS_GITHUB_REPO;
       const token = process.env.AGENT_HARNESS_GITHUB_TOKEN ?? process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN;
       if (!repository || !token) throw new Error('AGENT_HARNESS_GITHUB_REPO and a read-only GitHub token are required');
       const evidence = await verifyGitHubAcceptance({ repository, branch, commitSha, token });
+      if (gitOutput(task.worktreePath, ['branch', '--show-current']) !== task.branch ||
+          gitOutput(task.worktreePath, ['rev-parse', 'HEAD']) !== commitSha ||
+          gitOutput(task.worktreePath, ['status', '--porcelain=v1', '--untracked-files=all'])) {
+        throw new Error('worktree changed during GitHub CI verification; acceptance was not recorded');
+      }
 
       const stateRoot = resolve(process.env.AGENT_HARNESS_STATE_DIR ?? dirname(databasePath));
       const relativePath = `tasks/${id}/github-ci-${evidence.workflowRunId}.json`;
