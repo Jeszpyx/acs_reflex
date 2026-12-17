@@ -288,7 +288,7 @@ function safeAuditValue(value: string): string {
 function auditResource(tool: string, args: Record<string, unknown>): string {
   const raw = tool === 'run_check' ? args.check : args.path;
   if (typeof raw !== 'string') return '';
-  return raw.replace(/[\\u0000-\\u001f]/g, '').slice(0, 512);
+  return raw.replace(/[\u0000-\u001f]/g, '').slice(0, 512);
 }
 
 function isWithin(parent: string, candidate: string): boolean {
@@ -348,11 +348,11 @@ async function runStdioServer(): Promise<void> {
       try {
         request = JSON.parse(line) as JsonRpcRequest;
       } catch {
-        process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'parse error' } }) + '\\n');
+        process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'parse error' } }) + '\n');
         continue;
       }
       const response = await handleGatewayRequest(request, auditedConfig);
-      if (response) process.stdout.write(JSON.stringify(response) + '\\n');
+      if (response) process.stdout.write(JSON.stringify(response) + '\n');
     }
   } finally {
     auditDb.close();
