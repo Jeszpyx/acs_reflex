@@ -36,7 +36,7 @@ bun run agent:task complete <task-id> <stage-id> worker-1 0
 
 Worker обязан обновлять lease, пока работает. Если процесс умер, следующий worker сможет забрать задачу после истечения lease. complete принимает только числовой exit code и короткий машинный error code; сырой stdout/stderr и секреты в базу состояния не записываются.
 
-Для запуска полного цикла требуется отдельный linked worktree, установленный и аутентифицированный Codex CLI в отдельном CODEX_HOME с правами 0700, а также отдельный OS user/VM без production secrets. Переменная AGENT_HARNESS_ISOLATED_OS_USER=1 является явным подтверждением этой изоляции. Затем:
+Для запуска полного цикла требуется отдельный unprivileged Linux OS user/VM без production secrets, установленный и аутентифицированный Codex CLI в отдельном CODEX_HOME с правами 0700, а также root-owned host policy `/etc/acs-agent-harness/isolation.json`. Старый флаг `AGENT_HARNESS_ISOLATED_OS_USER=1` удалён: переменная окружения не является доказательством изоляции. Runner проверяет root ownership и write permissions policy, effective UID/GID процесса, канонические каталоги worktree/CODEX_HOME/state и точный Git common directory. При отсутствии или несоответствии policy запуск завершается отказом. Затем:
 
 ```bash
 bun run agent:task run <task-id>
@@ -49,6 +49,25 @@ bun run agent:task accept <task-id> <worker-id> CONFIRM-CI-AND-REVIEW
 ```
 
 Эта команда только фиксирует человеческую приёмку задачи; она не сливает PR и не запускает deployment.
+
+
+### Root-owned host policy
+
+Файл `/etc/acs-agent-harness/isolation.json` создаётся администратором вручную, не агентом. Он не содержит секретов. Пример структуры (значения заменить фактическими абсолютными путями и UID/GID worker-пользователя):
+
+```json
+{
+  "version": 1,
+  "workerUid": 1201,
+  "workerGid": 1201,
+  "worktreeRoot": "/srv/acs-agent/.acs-reflex-agent-worktrees",
+  "codexHomeRoot": "/srv/acs-agent/codex",
+  "stateRoot": "/srv/acs-agent/state",
+  "gitCommonDir": "/srv/acs_reflex/.git"
+}
+```
+
+Требования: файл и каталог `/etc/acs-agent-harness` принадлежат root и не writable для group/other; `worktreeRoot`, `codexHomeRoot` и `stateRoot` принадлежат worker UID и имеют mode `0700`; `gitCommonDir` указывает на `.git` именно разрешённого checkout. Фактические `CODEX_HOME` и `AGENT_HARNESS_STATE_DIR` должны находиться внутри соответствующих корней. Нельзя копировать этот пример как готовые значения: UID/GID и пути необходимо сверить на целевой машине.
 
 ## Codex CLI adapter (первый provider)
 
@@ -67,7 +86,7 @@ bun run agent:task accept <task-id> <worker-id> CONFIRM-CI-AND-REVIEW
 
 ### Обязательная изоляция хоста
 
-Codex sandbox ограничивает команды и запись, но нельзя считать его защитой от чтения произвольных файлов хоста. Поэтому adapter предназначен только для отдельного OS-пользователя/VM, у которого нет production secrets, SSH keys, cloud credentials, доступов к БД/устройствам или личных файлов. В его CODEX_HOME должна находиться только отдельная учётная запись Codex. В worktree не копировать .env и любые секреты. Если такой изоляции нет — не запускать автономные worker-ы.
+Codex sandbox ограничивает команды и запись, но нельзя считать его защитой от чтения произвольных файлов хоста. Поэтому adapter предназначен только для отдельного OS-пользователя/VM, у которого нет production secrets, SSH keys, cloud credentials, доступов к БД/устройствам или личных файлов. Root-owned policy проверяет identity и разрешённые каталоги, но сама по себе не создаёт mount/network namespace и не доказывает отсутствие иных доступных файлов. Для production-grade host boundary всё ещё требуется отдельная VM или контейнер с минимальными read-only mounts, без Docker socket, host credentials и доступа к production networks. В `CODEX_HOME` должна находиться только отдельная учётная запись Codex. В worktree не копировать `.env` и любые секреты. Если такой среды нет — автономные worker-ы не запускать.
 
 Официальные параметры CLI и sandbox:
 - https://learn.chatgpt.com/docs/cli/reference
