@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { handleGatewayRequest, type GatewayConfig } from './mcp-server';
 
@@ -62,6 +63,43 @@ describe('ACS Agent Tool Gateway', () => {
     expect(JSON.stringify(check?.result)).toContain('gateway-check-ok');
     const arbitrary = await handleGatewayRequest(request(13, 'tools/call', { name: 'run_check', arguments: { check: 'release' } }), config);
     expect(arbitrary?.result).toMatchObject({ isError: true });
+  });
+
+
+  it('serves newline-delimited MCP initialize and tools/list over stdio', async () => {
+    const protocolRoot = await mkdtemp(join(tmpdir(), 'acs-agent-mcp-protocol-'));
+    try {
+      const init = Bun.spawnSync(['git', 'init', '-b', 'feat/mcp-protocol-test'], {
+        cwd: protocolRoot, stdout: 'pipe', stderr: 'pipe',
+      });
+      expect(init.success).toBe(true);
+      const serverPath = fileURLToPath(new URL('./mcp-server.ts', import.meta.url));
+      const child = Bun.spawn([process.execPath, serverPath], {
+        cwd: protocolRoot,
+        env: {
+          PATH: process.env.PATH ?? '/usr/bin:/bin',
+          HOME: protocolRoot,
+          HARNESS_ROLE: 'reviewer',
+          HARNESS_FILE_SCOPES: '[]',
+        },
+        stdin: 'pipe',
+        stdout: 'pipe',
+        stderr: 'pipe',
+      });
+      child.stdin.write(
+        JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' }) + '\\n' +
+        JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }) + '\\n',
+      );
+      child.stdin.end();
+      const [output, exitCode] = await Promise.all([new Response(child.stdout).text(), child.exited]);
+      expect(exitCode).toBe(0);
+      const responses = output.trim().split('\\n').map((line) => JSON.parse(line) as { id: number; result: { tools?: Array<{ name: string }>; protocolVersion?: string } });
+      expect(responses).toHaveLength(2);
+      expect(responses[0]).toMatchObject({ id: 1, result: { protocolVersion: '2025-03-26' } });
+      expect(responses[1]).toMatchObject({ id: 2, result: { tools: [{ name: 'read_file' }] } });
+    } finally {
+      await rm(protocolRoot, { recursive: true, force: true });
+    }
   });
 
   it('allows scoped feature writes atomically', async () => {
