@@ -118,7 +118,7 @@ function toolsForRole(role: StageRole): Array<Record<string, unknown>> {
     tools.push({
       name: 'write_file',
       annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
-      description: 'Atomically create or replace one UTF-8 file inside the assigned feature scope. The gateway enforces role, branch, path, secret and migration restrictions.',
+      description: 'Atomically create or replace one UTF-8 file inside the configured feature scope. The gateway enforces role, branch, path, secret and migration restrictions.',
       inputSchema: {
         type: 'object',
         properties: {
