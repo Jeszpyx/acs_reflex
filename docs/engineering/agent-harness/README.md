@@ -91,7 +91,7 @@ Harness дополняет существующие правила ACS и пла
 
 ## Исполняемая граница безопасности
 
-MCP Tool Gateway проверяет роль, feature-branch prefix, файловую область и путь для каждой операции чтения/записи. Shell sandbox read-only для всех ролей; gateway предоставляет `read_file`, scoped `write_file` и фиксированный `run_check` для typecheck/UI/docs/Harness typecheck. Он не проверяет CI evidence и не выдаёт approvals. По умолчанию запрещены или недоступны:
+MCP Tool Gateway проверяет роль, feature-branch prefix, файловую область и путь для каждой операции чтения/записи. Shell sandbox read-only для всех ролей; gateway предоставляет `read_file`, scoped `write_file` и фиксированный `run_check` для typecheck/UI/docs/Harness typecheck. Текущие scopes — общий allowlist package source/docs, а не planner-derived per-task ownership. Он не проверяет CI evidence и не выдаёт approvals. По умолчанию запрещены или недоступны:
 
 - запись вне выделенной ветки/worktree и назначенных путей;
 - произвольное выполнение shell-команд через gateway; доступны только четыре фиксированные локальные проверки, без DB tests и deploy;
