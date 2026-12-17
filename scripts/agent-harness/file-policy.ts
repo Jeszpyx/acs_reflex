@@ -24,7 +24,8 @@ const WRITE_ROLES = new Set<StageRole>(['test_engineer', 'implementation', 'inte
 const SECRET_NAME = /(^|\/)(\.env(?:\..*)?|[^/]*\.(?:pem|key|pfx|p12)|credentials?[^/]*|secrets?[^/]*)$/i;
 const PROTECTED_SEGMENTS = new Set(['.git', 'node_modules', 'generated', 'data', 'photos', 'secrets', 'private', 'biometric', 'biometrics', 'faces', 'face-templates']);
 const MIGRATION_PATH = /(^|\/)packages\/server\/prisma\/migrations(\/|$)/;
-const PRODUCTION_PATH = /(^|\/)(?:deploy\/(?:release|prod|production)|licenses\/private|\.github\/workflows|scripts\/agent-harness|docs\/(?:adr|plan|engineering\/agent-harness)|\.agents\/skills|AGENTS\.md)(\/|$)/;
+const READ_PROTECTED_PATH = /(^|\/)(?:deploy\/(?:release|prod|production)|licenses\/private)(\/|$)/;
+const WRITE_PROTECTED_PATH = /(^|\/)(?:deploy\/(?:release|prod|production)|licenses\/private|\.github\/workflows|scripts\/agent-harness|docs\/(?:adr|plan|engineering\/agent-harness)|\.agents\/skills|AGENTS\.md)(\/|$)/;
 const FEATURE_BRANCH = /^(?:feat|fix|chore|docs|test|refactor|perf|agent)\/[a-z0-9][a-z0-9._/-]*$/i;
 
 export async function authorizeFileAccess(request: FileAccessRequest): Promise<FileAccessResult> {
@@ -49,11 +50,14 @@ export async function authorizeFileAccess(request: FileAccessRequest): Promise<F
   if (relativePath.split('/').some((segment) => PROTECTED_SEGMENTS.has(segment))) {
     return { allowed: false, reason: 'protected repository path is not accessible to agents' };
   }
-  if (MIGRATION_PATH.test(relativePath)) {
+  if (READ_PROTECTED_PATH.test(relativePath)) {
+    return { allowed: false, reason: 'production secrets and private license paths are not accessible to agents' };
+  }
+  if (request.operation === 'write' && MIGRATION_PATH.test(relativePath)) {
     return { allowed: false, reason: 'database migrations require a separate human-reviewed workflow' };
   }
-  if (PRODUCTION_PATH.test(relativePath)) {
-    return { allowed: false, reason: 'production and CI configuration paths require human review' };
+  if (request.operation === 'write' && WRITE_PROTECTED_PATH.test(relativePath)) {
+    return { allowed: false, reason: 'policy, CI and production configuration paths require human review' };
   }
 
   let actualPath: string;
