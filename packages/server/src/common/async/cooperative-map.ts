@@ -38,3 +38,29 @@ export async function cooperativeMap<T, R>(
   }
   return result;
 }
+
+
+/**
+ * Группировка больших наборов без длинного синхронного участка в event loop.
+ * Сохраняет порядок ключей первого появления и порядок элементов внутри группы.
+ */
+export async function cooperativeGroupBy<T, K>(
+  items: readonly T[],
+  key: (item: T, index: number) => K,
+  sliceMs = COOPERATIVE_SLICE_MS,
+): Promise<Map<K, T[]>> {
+  const groups = new Map<K, T[]>();
+  let sliceStart = performance.now();
+  for (let index = 0; index < items.length; index += 1) {
+    if (performance.now() - sliceStart >= sliceMs) {
+      await yieldToEventLoop();
+      sliceStart = performance.now();
+    }
+    const item = items[index]!;
+    const groupKey = key(item, index);
+    const group = groups.get(groupKey);
+    if (group) group.push(item);
+    else groups.set(groupKey, [item]);
+  }
+  return groups;
+}

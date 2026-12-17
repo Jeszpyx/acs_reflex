@@ -15,7 +15,7 @@ import {
   type ResolvedReportPeriod,
   type WorkCalculation,
 } from '@reflex/shared';
-import { cooperativeMap } from '../../../common/async/cooperative-map';
+import { cooperativeGroupBy, cooperativeMap } from '../../../common/async/cooperative-map';
 import { fromDbDate } from '../../../common/time/date-only';
 import type { Prisma } from '../../../../generated/prisma/client';
 import type { PrismaLike } from '../../../database/transaction.types';
@@ -142,7 +142,9 @@ export class AttendanceLoader {
       })}) p
       WHERE p.from_territory_id IS NOT NULL OR p.to_territory_id IS NOT NULL
       ORDER BY p.persona_id, p.occurred_at, p.id`;
-    const movesByPersona = groupBy(moveRows, (row) => row.persona_id);
+    // На больших журналах это сотни тысяч строк: обычный groupBy блокировал event loop,
+    // пока группировал проходы, и замедлял приём событий терминалов.
+    const movesByPersona = await cooperativeGroupBy(moveRows, (row) => row.persona_id);
 
     // Расчёт дней — секунды JS на тысячу сотрудников: с паузами для цикла событий,
     // иначе на это время встали бы приём событий, SSE и остальные запросы (хвост шага 157).
