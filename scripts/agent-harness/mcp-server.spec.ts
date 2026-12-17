@@ -16,6 +16,12 @@ async function fixture(role: GatewayConfig['role'] = 'implementation'): Promise<
   await mkdir(join(root, 'packages/server/src'), { recursive: true });
   await mkdir(join(root, 'docs'), { recursive: true });
   await mkdir(join(root, 'scripts/agent-harness'), { recursive: true });
+  await mkdir(join(root, '.agents/skills/docs-research'), { recursive: true });
+  await mkdir(join(root, 'docs/adr'), { recursive: true });
+  await writeFile(join(root, 'AGENTS.md'), 'Canonical agent rules');
+  await writeFile(join(root, '.agents/skills/docs-research/SKILL.md'), 'Docs research skill');
+  await writeFile(join(root, 'docs/adr/0001-example.md'), 'Architecture decision');
+  await writeFile(join(root, 'scripts/agent-harness/file-policy.ts'), 'Protected runtime source');
   await writeFile(join(root, 'packages/server/src/service.ts'), 'export const value = 1;');
   await writeFile(join(root, '.env'), 'TOKEN=secret');
   await writeFile(join(root, 'package.json'), JSON.stringify({ scripts: { 'docs:check': 'echo gateway-check-ok' } }));
@@ -129,6 +135,17 @@ describe('ACS Agent Tool Gateway', () => {
     expect(JSON.stringify(read?.result)).not.toContain('secret-value');
     expect(JSON.stringify(read?.result)).toContain('pinLength: 4');
     expect(JSON.stringify(read?.result)).toContain('[REDACTED]');
+  });
+
+
+  it('allows reading canonical instructions and skills while denying writes to them', async () => {
+    const config = await fixture('implementation');
+    for (const path of ['AGENTS.md', '.agents/skills/docs-research/SKILL.md', 'docs/adr/0001-example.md', 'scripts/agent-harness/file-policy.ts']) {
+      const read = await handleGatewayRequest(request(14, 'tools/call', { name: 'read_file', arguments: { path } }), config);
+      expect(read?.result).toMatchObject({ isError: false });
+    }
+    const write = await handleGatewayRequest(request(15, 'tools/call', { name: 'write_file', arguments: { path: 'AGENTS.md', content: 'weakened rules' } }), config);
+    expect(write?.result).toMatchObject({ isError: true });
   });
 
   it('rejects unknown tools and malformed arguments', async () => {
