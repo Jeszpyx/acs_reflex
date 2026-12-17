@@ -190,7 +190,7 @@ fi
 echo
 echo "== База данных =="
 # Профиль памяти — этой платы, а не той, на которой собран образ (ADR-0039).
-apply_memory_profile
+apply_memory_profile ""
 compose up -d --wait --wait-timeout 120 || {
   echo "ОШИБКА: база не поднялась (docker compose logs postgres)." >&2
   exit 1

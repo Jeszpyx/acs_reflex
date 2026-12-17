@@ -55,7 +55,6 @@ PG_MEMORY_CONF="${REFLEX_PG_MEMORY_CONF:-/etc/reflex/postgres-memory/memory.conf
 SERVER_MEMORY_ENV="${REFLEX_SERVER_MEMORY_ENV:-/run/reflex/memory.env}"
 BUN="${REFLEX_BUN:-/usr/local/bin/bun}"
 
-# shellcheck disable=SC2120 # $1 is optional; --server enables the additional server profile.
 apply_memory_profile() {
   local before after
   local args=(--postgres-conf "$PG_MEMORY_CONF")
@@ -80,7 +79,7 @@ compose() {
     return
   fi
   # Без файла профиля база поднялась бы с настройками для 2 ГБ.
-  [[ -f "$PG_MEMORY_CONF" ]] || apply_memory_profile
+  [[ -f "$PG_MEMORY_CONF" ]] || apply_memory_profile ""
   (cd "$APP_DIR" && docker compose --env-file "$POSTGRES_ENV" \
     -f docker-compose.yml -f deploy/postgres/docker-compose.pi.yml "$@")
 }
