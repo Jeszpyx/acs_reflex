@@ -4,7 +4,7 @@ import type { StageRole } from './task-store';
 
 export type FileOperation = 'read' | 'write';
 export interface FileScope {
-  /** Repository-relative roots assigned to this worker for the current task. */
+  /** Repository-relative roots allowed for this worker; current adapter supplies a conservative default allowlist, not planner-derived task scopes. */
   readonly paths: readonly string[];
 }
 export interface FileAccessRequest {
