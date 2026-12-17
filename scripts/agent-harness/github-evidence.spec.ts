@@ -25,7 +25,7 @@ const run = {
 
 function mockApi(jobs = [{ name: 'check', status: 'completed', conclusion: 'success' }], overrideRun = {}) {
   const calls: Array<{ url: string; authorization: string | null }> = [];
-  const fetcher: typeof fetch = async (input, init) => {
+  const fetcher = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const url = String(input);
     const headers = new Headers(init?.headers);
     calls.push({ url, authorization: headers.get('Authorization') });
@@ -60,7 +60,7 @@ describe('GitHub acceptance evidence', () => {
 
   it('rejects a PR whose head SHA differs from the worktree', async () => {
     const { fetcher } = mockApi();
-    const mismatched: typeof fetch = async (url, init) => {
+    const mismatched = async (url: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
       const response = await fetcher(url, init);
       if (String(url).includes('/pulls?')) {
         return new Response(JSON.stringify([{ ...pr, head: { ...pr.head, sha: 'b'.repeat(40) } }]), { status: 200 });
