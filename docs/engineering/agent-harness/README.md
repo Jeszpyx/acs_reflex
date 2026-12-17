@@ -6,7 +6,7 @@
 
 ## Текущее состояние
 
-Частичное исполняемое ядро описано в [RUNTIME.md](RUNTIME.md): durable task state, последовательный Codex runner, linked worktrees и MCP file Tool Gateway со scoped read/write. Это ещё не полный command gateway, OS-level sandbox или production-ready Harness. Полный статус и ограничения перечислены в RUNTIME.md.
+Частичное исполняемое ядро описано в [RUNTIME.md](RUNTIME.md): durable task state, последовательный Codex runner, linked worktrees и MCP Tool Gateway со scoped file read/write и четырьмя фиксированными локальными checks. Полные DB tests и CI evidence пока остаются внешними гейтами; OS-level isolation и production readiness не подтверждены.
 
 ## Цель
 
@@ -91,10 +91,10 @@ Harness дополняет существующие правила ACS и пла
 
 ## Исполняемая граница безопасности
 
-MCP Tool Gateway проверяет роль, feature-branch prefix, файловую область и путь для каждой операции чтения/записи. Shell sandbox read-only для всех ролей; gateway exposes only `read_file` and scoped `write_file`. Он пока не выполняет команды, не проверяет CI evidence и не выдаёт approvals. По умолчанию запрещены или недоступны:
+MCP Tool Gateway проверяет роль, feature-branch prefix, файловую область и путь для каждой операции чтения/записи. Shell sandbox read-only для всех ролей; gateway предоставляет `read_file`, scoped `write_file` и фиксированный `run_check` для typecheck/UI/docs/Harness typecheck. Он не проверяет CI evidence и не выдаёт approvals. По умолчанию запрещены или недоступны:
 
 - запись вне выделенной ветки/worktree и назначенных путей;
-- произвольное выполнение shell-команд через gateway (command allowlist ещё не реализован);
+- произвольное выполнение shell-команд через gateway; доступны только четыре фиксированные локальные проверки, без DB tests и deploy;
 - доступ к production secrets и передача чувствительных данных во внешние модели;
 - production DB migrations и изменение production DB;
 - команды, изменяющие реальное устройство, без отдельного operator approval;
@@ -127,7 +127,7 @@ Read-only Reviewer и QA Verifier технически не получают wri
 
 1. **Контракт и карта текущих механизмов** — этот документ; затем инвентаризация существующих
    skills, Cursor rules, Claude hooks и команд проверки. Не дублировать существующие правила.
-2. **Безопасный минимальный исполнитель** — durable task state и начальный MCP file gateway реализованы: file scopes, role checks, protected paths, read-only shell и deny-by-default. Allowlisted command execution, OS-level isolation и sandbox escape acceptance ещё не реализованы.
+2. **Безопасный минимальный исполнитель** — durable task state и начальный MCP gateway реализованы: file scopes, role checks, protected paths, read-only shell и четыре фиксированные проверки. DB test runner, OS-level isolation и sandbox escape acceptance ещё не реализованы.
 3. **Долговечный orchestrator** — реализованы начальный sequential task lifecycle, leases, heartbeat, bounded repair и recovery; параллельный task graph, file ownership и полный evidence journal ещё не реализованы.
 4. **Проверяемый feature workflow** — начальный Codex workflow Discovery → QA с отдельными read-only review/QA sessions; независимые provider adapters Cursor/Claude и evidence-bound acceptance ещё не реализованы.
 5. **Изоляция и наблюдаемость** — linked worktrees, ограниченный Codex sandbox и базовая redaction реализованы; отдельный OS user/VM, лимит параллелизма, audit trail gateway actions и ресурсные acceptance tests требуют проверки/доработки.
@@ -152,7 +152,7 @@ Read-only Reviewer и QA Verifier технически не получают wri
 
 Этот README — архитектурный контракт, а не отчёт о готовности всей системы. На текущем этапе
 добавлены durable task-state runtime, последовательный Codex runner, linked worktrees и MCP file
-Tool Gateway. Это ещё не полный command gateway, не проверенная OS-level isolation, не независимая
-provider-изоляция и не production-ready Harness.
+Tool Gateway. Это ещё не полный command gateway для тестов с disposable DB, не проверенная OS-level isolation,
+не независимая provider-изоляция и не production-ready Harness.
 Каждая следующая возможность должна иметь отдельные acceptance criteria, тесты и подтверждённые
 результаты CI; незавершённые ограничения перечислены в RUNTIME.md.
