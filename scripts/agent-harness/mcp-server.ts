@@ -195,6 +195,32 @@ async function callTool(name: string, args: Record<string, unknown>, config: Gat
 }
 
 
+async function readLimited(stream: ReadableStream<Uint8Array>, limit: number): Promise<string> {
+  const reader = stream.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  let truncated = false;
+  while (true) {
+    const item = await reader.read();
+    if (item.done) break;
+    if (!item.value) continue;
+    const remaining = limit - size;
+    if (remaining > 0) {
+      const chunk = item.value.subarray(0, remaining);
+      chunks.push(chunk);
+      size += chunk.byteLength;
+    }
+    if (item.value.byteLength > Math.max(0, remaining)) truncated = true;
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes) + (truncated ? '\n[output truncated]' : '');
+}
+
 async function runCheck(check: CheckName, repositoryRoot: string): Promise<string> {
   const home = await mkdtemp(join(tmpdir(), 'acs-agent-check-'));
   const temporary = join(home, 'tmp');
@@ -217,8 +243,8 @@ async function runCheck(check: CheckName, repositoryRoot: string): Promise<strin
   try {
     const [exitCode, stdout, stderr] = await Promise.all([
       child.exited,
-      new Response(child.stdout).text(),
-      new Response(child.stderr).text(),
+      readLimited(child.stdout, MAX_CHECK_OUTPUT / 2),
+      readLimited(child.stderr, MAX_CHECK_OUTPUT / 2),
     ]);
     const output = redact((stdout + '\n' + stderr).slice(-MAX_CHECK_OUTPUT));
     return 'check=' + check + '\nexitCode=' + (timedOut ? 124 : exitCode) + '\n' +
