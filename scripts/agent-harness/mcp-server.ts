@@ -62,7 +62,7 @@ export function gatewayConfigFromEnvironment(): GatewayConfig {
 
 export async function handleGatewayRequest(request: JsonRpcRequest, config: GatewayConfig): Promise<JsonRpcResponse | null> {
   if (request.jsonrpc !== '2.0') return { jsonrpc: '2.0', id: request.id ?? null, error: { code: -32600, message: 'invalid JSON-RPC version' } };
-  if (request.method === 'notifications/initialized') return null;
+  if (request.id === undefined && request.method.startsWith('notifications/')) return null;
   if (request.method === 'ping') return { jsonrpc: '2.0', id: request.id ?? null, result: {} };
   if (request.method === 'initialize') {
     return {
@@ -101,6 +101,7 @@ function toolsForRole(role: StageRole): Array<Record<string, unknown>> {
   const tools: Array<Record<string, unknown>> = [{
     name: 'read_file',
     description: 'Read a UTF-8 repository file allowed by ACS file policy. Secret, biometric, production and migration paths are denied.',
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     inputSchema: {
       type: 'object',
       properties: { path: { type: 'string', description: 'Repository-relative file path' } },
@@ -111,6 +112,7 @@ function toolsForRole(role: StageRole): Array<Record<string, unknown>> {
   if (WRITE_ROLES.has(role)) {
     tools.push({
       name: 'write_file',
+      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
       description: 'Atomically create or replace one UTF-8 file inside the assigned feature scope. The gateway enforces role, branch, path, secret and migration restrictions.',
       inputSchema: {
         type: 'object',
