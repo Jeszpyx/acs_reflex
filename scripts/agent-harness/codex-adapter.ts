@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { chmod, lstat, mkdir, readFile, readdir, realpath, rm, stat } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import type { StageRole } from './task-store';
+import { assertHostIsolation } from './host-isolation';
 
 export interface CodexRunInput {
   readonly worktreePath: string;
@@ -38,9 +39,6 @@ export async function runCodexStage(input: CodexRunInput): Promise<CodexRunResul
     throw new Error('timeoutMs must be between 1000 and 1800000');
   }
 
-  if (process.env.AGENT_HARNESS_ISOLATED_OS_USER !== '1') {
-    throw new Error('autonomous Codex requires explicit isolated OS user/VM opt-in');
-  }
   const worktree = await assertGitWorktree(input.worktreePath);
   await assertNoSensitiveFiles(worktree);
   const codexHome = await assertPrivateDirectory(input.codexHome);
@@ -53,6 +51,7 @@ export async function runCodexStage(input: CodexRunInput): Promise<CodexRunResul
   if (process.platform !== 'win32') await chmod(stateDirectory, 0o700);
   const stateReal = await realpath(stateDirectory);
   if (isWithin(worktree, stateReal)) throw new Error('Harness state directory must be outside the agent worktree');
+  await assertHostIsolation({ worktreePath: worktree, codexHome, stateDirectory: stateReal });
 
   const executable = Bun.which('codex');
   if (!executable) throw new Error('Codex CLI is not installed or not available on PATH');
