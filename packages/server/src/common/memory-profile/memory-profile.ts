@@ -37,6 +37,8 @@ export type MemoryProfile = {
   readonly bunFlags: readonly string[];
   /** Соединений в пуле сервера: каждое — процесс Postgres со своей памятью. */
   readonly databasePoolSize: number;
+  /** Per-report sort/hash budget; ReportLimiter permits one heavy report at a time. */
+  readonly reportWorkMem: string;
   /** Одновременных вызовов домофона (шаг 215): набор, звонок, ответ и разговор. */
   readonly intercomCalls: number;
   /**
@@ -66,6 +68,7 @@ export const MEMORY_PROFILES: Readonly<Record<MemoryProfileName, MemoryProfile>>
     systemd: { memoryHigh: '448M', memoryMax: '576M' },
     bunFlags: ['--smol'],
     databasePoolSize: 5,
+    reportWorkMem: '8MB',
     intercomCalls: 2,
     // Одна PDF за раз: 5000 строк — ~150 МБ сверх сервера (шаг 142).
     workerThreads: 1,
@@ -84,6 +87,7 @@ export const MEMORY_PROFILES: Readonly<Record<MemoryProfileName, MemoryProfile>>
     systemd: { memoryHigh: '768M', memoryMax: '1G' },
     bunFlags: [],
     databasePoolSize: 10,
+    reportWorkMem: '16MB',
     intercomCalls: 4,
     workerThreads: 2,
     workerMemoryCeilingMb: 704,
@@ -101,6 +105,7 @@ export const MEMORY_PROFILES: Readonly<Record<MemoryProfileName, MemoryProfile>>
     systemd: { memoryHigh: '1G', memoryMax: '1536M' },
     bunFlags: [],
     databasePoolSize: 10,
+    reportWorkMem: '16MB',
     intercomCalls: 8,
     workerThreads: 2,
     workerMemoryCeilingMb: 960,

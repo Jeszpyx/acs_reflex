@@ -20,6 +20,7 @@ import {
   type ResolvedReportPeriod,
 } from '@reflex/shared';
 import { Prisma } from '../../../generated/prisma/client';
+import { AppConfigService } from '../../config/app-config.service';
 import { isQueryCanceled } from '../../common/database/prisma-errors';
 import { PrismaService } from '../../database/prisma.service';
 import type { TransactionClient } from '../../database/transaction.types';
@@ -67,11 +68,13 @@ const TRANSACTION_MAX_WAIT_MS = 5_000;
  */
 @Injectable()
 export class ReportsService {
+  private readonly reportWorkMem: string;
   /** Реестр: отчёт каталога без определения — ошибка компиляции. */
   private readonly definitions: { readonly [K in ReportType]: ReportDefinition<K> };
 
   constructor(
     private readonly prisma: PrismaService,
+    config: AppConfigService,
     private readonly limiter: ReportLimiter,
     private readonly departments: DepartmentsRepository,
     private readonly personas: PersonasRepository,
@@ -92,6 +95,7 @@ export class ReportsService {
     violations: ViolationsReport,
     departmentAttendance: DepartmentAttendanceReport,
   ) {
+    this.reportWorkMem = config.memoryProfile.reportWorkMem;
     this.definitions = {
       passages,
       presence,
@@ -191,6 +195,9 @@ export class ReportsService {
       async (tx) => {
         await tx.$executeRaw`SET TRANSACTION READ ONLY`;
         await tx.$executeRaw`SET LOCAL statement_timeout = ${statementTimeout}`;
+        // Один отчёт за раз (ReportLimiter): дать его сортировкам ограниченный бюджет памяти,
+        // чтобы тяжёлый табель не вытеснял приём событий на Orange Pi.
+        await tx.$executeRaw`SET LOCAL work_mem = ${Prisma.raw(`'${this.reportWorkMem}'`)};`;
 
         const departmentIds =
           query.departments && query.includeNested

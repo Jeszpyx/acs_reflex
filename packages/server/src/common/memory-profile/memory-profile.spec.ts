@@ -30,6 +30,12 @@ describe('профиль памяти (ADR-0039)', () => {
     expect(pickMemoryProfile(7900 * MIB)).toBe('large');
   });
 
+  it('тяжёлые отчёты получают ограниченный локальный work_mem по профилю платы', () => {
+    expect(MEMORY_PROFILES.small.reportWorkMem).toBe('8MB');
+    expect(MEMORY_PROFILES.medium.reportWorkMem).toBe('16MB');
+    expect(MEMORY_PROFILES.large.reportWorkMem).toBe('16MB');
+  });
+
   it('одновременных вызовов домофона — 2, 4 и 8 по платам', () => {
     expect(MEMORY_PROFILES.small.intercomCalls).toBe(2);
     expect(MEMORY_PROFILES.medium.intercomCalls).toBe(4);
