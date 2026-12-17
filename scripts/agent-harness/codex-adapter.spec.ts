@@ -2,10 +2,15 @@ import { describe, expect, it } from 'bun:test';
 import { buildCodexArgs } from './codex-adapter';
 
 describe('Codex adapter sandbox policy', () => {
-  it('uses read-only sandbox for independent roles', () => {
-    for (const role of ['explorer', 'architect', 'planner', 'reviewer', 'qa_verifier', 'acceptance'] as const) {
+  it('uses read-only shell sandbox for every role', () => {
+    const roles = [
+      'explorer', 'architect', 'planner', 'test_engineer', 'implementation',
+      'integration', 'reviewer', 'qa_verifier', 'acceptance',
+    ] as const;
+    for (const role of roles) {
       const args = buildCodexArgs('/worktree', '/state/result.md', role);
       expect(args).toContain('read-only');
+      expect(args).not.toContain('workspace-write');
       expect(args).toContain('--ignore-user-config');
       expect(args).toContain('--ask-for-approval');
       expect(args).toContain('never');
@@ -15,27 +20,26 @@ describe('Codex adapter sandbox policy', () => {
     }
   });
 
-  it('grants workspace-write only to implementation roles', () => {
-    for (const role of ['test_engineer', 'implementation', 'integration'] as const) {
-      const args = buildCodexArgs('/worktree', '/state/result.md', role);
-      expect(args).toContain('workspace-write');
-      expect(args).not.toContain('danger-full-access');
-    }
+  it('requires the ACS MCP gateway and passes only role and scoped paths', () => {
+    const args = buildCodexArgs('/worktree', '/state/result.md', 'implementation');
+    expect(args).toContain('mcp_servers.acs_gateway.required=true');
+    expect(args).toContain('mcp_servers.acs_gateway.default_tools_approval_mode="auto"');
+    expect(args).toContain('mcp_servers.acs_gateway.env.HARNESS_ROLE="implementation"');
+    expect(args.some((arg) => arg.includes('mcp_servers.acs_gateway.args=["scripts/agent-harness/mcp-server.ts"]'))).toBe(true);
+    expect(args.some((arg) => arg.includes('packages/server/src'))).toBe(true);
   });
 
   it('uses ephemeral JSON mode and an explicit output artifact', () => {
     const args = buildCodexArgs('/tmp/worktree', '/tmp/state/result.md', 'reviewer');
-    expect(args).toEqual([
+    expect(args.slice(0, 7)).toEqual([
       'exec',
       '--cd', '/tmp/worktree',
       '--sandbox', 'read-only',
       '--ask-for-approval', 'never',
-      '--ignore-user-config',
-      '-c', 'sandbox_workspace_write.network_access=false',
-      '--ephemeral',
-      '--json',
-      '--output-last-message', '/tmp/state/result.md',
-      '-',
     ]);
+    expect(args).toContain('--ephemeral');
+    expect(args).toContain('--json');
+    expect(args).toContain('--output-last-message');
+    expect(args).toContain('/tmp/state/result.md');
   });
 });
