@@ -25,6 +25,7 @@ describe('Harness host isolation config', () => {
   it('rejects invalid identity and relative paths', () => {
     expect(() => parseHostIsolationConfig(JSON.stringify({ ...valid, workerUid: 0 }))).toThrow();
     expect(() => parseHostIsolationConfig(JSON.stringify({ ...valid, worktreeRoot: '../worktrees' }))).toThrow();
+    expect(() => parseHostIsolationConfig(JSON.stringify({ ...valid, worktreeRoot: '/var/lib/acs-agent/\\nworktrees' }))).toThrow();
   });
 
   it('rejects malformed JSON and non-object input', () => {
