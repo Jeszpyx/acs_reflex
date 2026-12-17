@@ -30,6 +30,8 @@ interface PullRequest {
 interface WorkflowRun {
   readonly id: number;
   readonly name: string;
+  readonly path: string;
+  readonly head_branch: string;
   readonly head_sha: string;
   readonly run_number: number;
   readonly run_attempt: number;
@@ -84,7 +86,8 @@ export async function verifyGitHubAcceptance(
     input.token, fetcher,
   );
   const runs = runsResponse.workflow_runs
-    .filter((run) => run.name === 'CI' && run.head_sha === input.commitSha)
+    .filter((run) => run.name === 'CI' && run.path === '.github/workflows/ci.yml' &&
+      run.head_branch === input.branch && run.head_sha === input.commitSha)
     .sort((a, b) => b.run_number - a.run_number || b.run_attempt - a.run_attempt);
   const latest = runs[0];
   if (!latest) throw new Error('no GitHub Actions CI run exists for the exact PR commit');
