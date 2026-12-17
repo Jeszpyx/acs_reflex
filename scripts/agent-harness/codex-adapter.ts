@@ -23,14 +23,13 @@ export interface CodexRunResult {
   readonly leaseLost: boolean;
 }
 
-const WRITE_ROLES = new Set<StageRole>(['test_engineer', 'implementation', 'integration']);
 const MAX_FINAL_MESSAGE = 100_000;
 const DEFAULT_TIMEOUT_MS = 20 * 60_000;
 
 /**
- * Codex CLI adapter. Model-generated shell commands run under Codex's native
- * OS sandbox; this process never enables network access, full filesystem access,
- * user MCP servers, or approval bypass flags.
+ * Codex CLI adapter. Shell runs read-only for every role. Scoped writes are
+ * available only through the required ACS MCP Tool Gateway; user MCP servers,
+ * network access and full-filesystem sandbox modes are never enabled.
  */
 export async function runCodexStage(input: CodexRunInput): Promise<CodexRunResult> {
   if (!input.prompt.trim() || input.prompt.length > 100_000) throw new Error('prompt must be non-empty and at most 100 KB');
@@ -105,14 +104,29 @@ export async function runCodexStage(input: CodexRunInput): Promise<CodexRunResul
 }
 
 export function buildCodexArgs(worktree: string, outputPath: string, role: StageRole): string[] {
-  const sandbox = WRITE_ROLES.has(role) ? 'workspace-write' : 'read-only';
+  const scopes = JSON.stringify([
+    'packages/server/src',
+    'packages/client/src',
+    'packages/shared/src',
+    'docs',
+    'scripts',
+  ]);
   return [
     'exec',
     '--cd', worktree,
-    '--sandbox', sandbox,
+    '--sandbox', 'read-only',
     '--ask-for-approval', 'never',
     '--ignore-user-config',
     '-c', 'sandbox_workspace_write.network_access=false',
+    '-c', 'mcp_servers.acs_gateway.command=' + JSON.stringify(process.execPath),
+    '-c', 'mcp_servers.acs_gateway.args=' + JSON.stringify(['scripts/agent-harness/mcp-server.ts']),
+    '-c', 'mcp_servers.acs_gateway.cwd=' + JSON.stringify(worktree),
+    '-c', 'mcp_servers.acs_gateway.env.HARNESS_ROLE=' + JSON.stringify(role),
+    '-c', 'mcp_servers.acs_gateway.env.HARNESS_FILE_SCOPES=' + JSON.stringify(scopes),
+    '-c', 'mcp_servers.acs_gateway.required=true',
+    '-c', 'mcp_servers.acs_gateway.default_tools_approval_mode="auto"',
+    '-c', 'mcp_servers.acs_gateway.startup_timeout_sec=10',
+    '-c', 'mcp_servers.acs_gateway.tool_timeout_sec=60',
     '--ephemeral',
     '--json',
     '--output-last-message', outputPath,
