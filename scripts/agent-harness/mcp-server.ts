@@ -1,12 +1,18 @@
 import { randomUUID } from 'node:crypto';
-import { chmod, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
-import { isAbsolute, relative } from 'node:path';
+import { isAbsolute, join, relative } from 'node:path';
+import { tmpdir } from 'node:os';
 import type { StageRole } from './task-store';
 import { authorizeFileAccess, type FileScope } from './file-policy';
 
 const PROTOCOL_VERSION = '2025-03-26';
 const MAX_FILE_BYTES = 200 * 1024;
+const MAX_CHECK_OUTPUT = 100 * 1024;
+const CHECK_TIMEOUT_MS = 10 * 60_000;
+const CHECKS = { typecheck: 'typecheck', ui: 'ui:check', docs: 'docs:check', harness: 'agent:task:typecheck' } as const;
+type CheckName = keyof typeof CHECKS;
+const CHECK_ROLES = new Set<StageRole>(['test_engineer', 'implementation', 'integration', 'qa_verifier']);
 const WRITE_ROLES = new Set<StageRole>(['test_engineer', 'implementation', 'integration']);
 const ROLES = new Set<StageRole>([
   'explorer', 'architect', 'planner', 'test_engineer', 'implementation',
@@ -17,7 +23,6 @@ const DEFAULT_SCOPES = [
   'packages/client/src',
   'packages/shared/src',
   'docs',
-  'scripts',
 ] as const;
 
 export interface GatewayConfig {
@@ -72,7 +77,7 @@ export async function handleGatewayRequest(request: JsonRpcRequest, config: Gate
         protocolVersion: PROTOCOL_VERSION,
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'acs-agent-tool-gateway', version: '1.0.0' },
-        instructions: 'Repository access is mediated by this gateway. Use read_file to inspect source. Use write_file only for scoped feature changes. The shell is read-only. Never attempt to bypass file policy, access secrets, migrations, production configuration, biometric data, or device credentials.',
+        instructions: 'Repository access is mediated by this gateway. Use read_file to inspect source and write_file only for scoped feature changes. The shell is read-only. run_check exposes only fixed local checks (typecheck, UI check, docs check, Harness typecheck); it never runs arbitrary commands, tests requiring DB access, migrations, deployment, or device operations. Never attempt to bypass file policy or access secrets, production configuration, biometric data, or device credentials.',
       },
     };
   }
@@ -125,10 +130,29 @@ function toolsForRole(role: StageRole): Array<Record<string, unknown>> {
       },
     });
   }
+  if (CHECK_ROLES.has(role)) {
+    tools.push({
+      name: 'run_check',
+      description: 'Run one fixed, non-deploying local check with a sanitized environment. Arbitrary commands, database tests, migrations, deployment and device operations are not available.',
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+      inputSchema: {
+        type: 'object',
+        properties: { check: { type: 'string', enum: ['typecheck', 'ui', 'docs', 'harness'] } },
+        required: ['check'],
+        additionalProperties: false,
+      },
+    });
+  }
   return tools;
 }
 
 async function callTool(name: string, args: Record<string, unknown>, config: GatewayConfig): Promise<string> {
+  if (name === 'run_check') {
+    if (!CHECK_ROLES.has(config.role)) throw new Error('role is not permitted to run checks');
+    const check = args.check;
+    if (typeof check !== 'string' || !Object.hasOwn(CHECKS, check)) throw new Error('check is not allowlisted');
+    return runCheck(check as CheckName, config.repositoryRoot);
+  }
   if (name !== 'read_file' && name !== 'write_file') throw new Error('tool is not available');
   const path = args.path;
   if (typeof path !== 'string' || !path.trim() || isAbsolute(path) || path.split(/[\\/]/).includes('..')) {
@@ -168,6 +192,41 @@ async function callTool(name: string, args: Record<string, unknown>, config: Gat
     await rm(temporary, { force: true });
   }
   return 'Wrote ' + bytes + ' bytes to ' + relative(config.repositoryRoot, target).split('\\').join('/');
+}
+
+
+async function runCheck(check: CheckName, repositoryRoot: string): Promise<string> {
+  const home = await mkdtemp(join(tmpdir(), 'acs-agent-check-'));
+  const temporary = join(home, 'tmp');
+  await mkdir(temporary, { recursive: true, mode: 0o700 });
+  const env: Record<string, string> = {
+    PATH: process.env.PATH ?? '/usr/bin:/bin',
+    HOME: home,
+    TMPDIR: temporary,
+    LANG: process.env.LANG ?? 'C.UTF-8',
+    NO_COLOR: '1',
+  };
+  const child = Bun.spawn([process.execPath, 'run', CHECKS[check]], {
+    cwd: repositoryRoot,
+    env,
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
+  let timedOut = false;
+  const timeout = setTimeout(() => { timedOut = true; child.kill(); }, CHECK_TIMEOUT_MS);
+  try {
+    const [exitCode, stdout, stderr] = await Promise.all([
+      child.exited,
+      new Response(child.stdout).text(),
+      new Response(child.stderr).text(),
+    ]);
+    const output = redact((stdout + '\n' + stderr).slice(-MAX_CHECK_OUTPUT));
+    return 'check=' + check + '\nexitCode=' + (timedOut ? 124 : exitCode) + '\n' +
+      (timedOut ? 'timedOut=true\n' : '') + output;
+  } finally {
+    clearTimeout(timeout);
+    await rm(home, { recursive: true, force: true });
+  }
 }
 
 function containsCredentialMaterial(value: string): boolean {
