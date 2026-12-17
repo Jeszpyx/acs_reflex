@@ -1,0 +1,87 @@
+import { afterEach, describe, expect, it } from 'bun:test';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { handleGatewayRequest, type GatewayConfig } from './mcp-server';
+
+let root = '';
+afterEach(async () => {
+  if (root) await rm(root, { recursive: true, force: true });
+  root = '';
+});
+
+async function fixture(role: GatewayConfig['role'] = 'implementation'): Promise<GatewayConfig> {
+  root = await mkdtemp(join(tmpdir(), 'acs-agent-gateway-'));
+  await mkdir(join(root, 'packages/server/src'), { recursive: true });
+  await mkdir(join(root, 'docs'), { recursive: true });
+  await mkdir(join(root, 'scripts/agent-harness'), { recursive: true });
+  await writeFile(join(root, 'packages/server/src/service.ts'), 'export const value = 1;');
+  await writeFile(join(root, '.env'), 'TOKEN=secret');
+  return {
+    repositoryRoot: root,
+    role,
+    branch: 'feat/gateway-test',
+    scope: { paths: ['packages/server/src', 'docs', 'scripts'] },
+  };
+}
+
+function request(id: number, method: string, params?: Record<string, unknown>) {
+  return { jsonrpc: '2.0' as const, id, method, ...(params ? { params } : {}) };
+}
+
+describe('ACS Agent Tool Gateway', () => {
+  it('initializes with explicit server instructions and exposes read tools to every role', async () => {
+    const config = await fixture('reviewer');
+    const init = await handleGatewayRequest(request(1, 'initialize'), config);
+    expect(init?.result).toMatchObject({
+      protocolVersion: '2025-03-26',
+      capabilities: { tools: { listChanged: false } },
+      serverInfo: { name: 'acs-agent-tool-gateway' },
+    });
+    const list = await handleGatewayRequest(request(2, 'tools/list'), config);
+    expect((list?.result as { tools: Array<{ name: string }> }).tools.map((tool) => tool.name)).toEqual(['read_file']);
+  });
+
+  it('allows read-only roles to read source but denies write tools', async () => {
+    const config = await fixture('reviewer');
+    const read = await handleGatewayRequest(request(3, 'tools/call', { name: 'read_file', arguments: { path: 'packages/server/src/service.ts' } }), config);
+    expect(read?.result).toMatchObject({ isError: false });
+    const write = await handleGatewayRequest(request(4, 'tools/call', { name: 'write_file', arguments: { path: 'packages/server/src/service.ts', content: 'x' } }), config);
+    expect(write?.result).toMatchObject({ isError: true });
+    expect(await readFile(join(root, 'packages/server/src/service.ts'), 'utf8')).toContain('value = 1');
+  });
+
+  it('allows scoped feature writes atomically', async () => {
+    const config = await fixture('implementation');
+    const response = await handleGatewayRequest(request(5, 'tools/call', { name: 'write_file', arguments: { path: 'packages/server/src/new.ts', content: 'export const safe = true;' } }), config);
+    expect(response?.result).toMatchObject({ isError: false });
+    expect(await readFile(join(root, 'packages/server/src/new.ts'), 'utf8')).toContain('safe = true');
+  });
+
+  it('denies out-of-scope, secret, migration, runtime and traversal paths', async () => {
+    const config = await fixture('implementation');
+    for (const path of ['AGENTS.md', '.env', 'scripts/agent-harness/mcp-server.ts', '../outside.ts', 'packages/server/prisma/migrations/1_init.sql']) {
+      const response = await handleGatewayRequest(request(6, 'tools/call', { name: 'write_file', arguments: { path, content: 'x' } }), config);
+      expect(response?.result).toMatchObject({ isError: true });
+    }
+  });
+
+  it('rejects credential material in proposed source changes and redacts it on reads', async () => {
+    const config = await fixture('implementation');
+    const token = 'ghp_' + 'a'.repeat(30);
+    const write = await handleGatewayRequest(request(7, 'tools/call', { name: 'write_file', arguments: { path: 'packages/server/src/token.ts', content: 'const token = ' + JSON.stringify(token) + ';' } }), config);
+    expect(write?.result).toMatchObject({ isError: true });
+    await writeFile(join(root, 'packages/server/src/leak.ts'), "const header = 'Bearer " + 'a'.repeat(30) + "';");
+    const read = await handleGatewayRequest(request(8, 'tools/call', { name: 'read_file', arguments: { path: 'packages/server/src/leak.ts' } }), config);
+    expect(JSON.stringify(read?.result)).not.toContain('a'.repeat(30));
+    expect(JSON.stringify(read?.result)).toContain('[REDACTED]');
+  });
+
+  it('rejects unknown tools and malformed arguments', async () => {
+    const config = await fixture('implementation');
+    const unknown = await handleGatewayRequest(request(9, 'tools/call', { name: 'run_shell', arguments: { command: 'rm -rf .' } }), config);
+    expect(unknown?.result).toMatchObject({ isError: true });
+    const malformed = await handleGatewayRequest(request(10, 'tools/call', { name: 'read_file', arguments: { path: '../secret' } }), config);
+    expect(malformed?.result).toMatchObject({ isError: true });
+  });
+});
