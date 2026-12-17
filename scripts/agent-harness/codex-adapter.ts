@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { chmod, lstat, mkdir, readFile, readdir, realpath, rm, stat } from 'node:fs/promises';
-import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import type { StageRole } from './task-store';
 
 export interface CodexRunInput {
@@ -58,7 +58,10 @@ export async function runCodexStage(input: CodexRunInput): Promise<CodexRunResul
   if (!executable) throw new Error('Codex CLI is not installed or not available on PATH');
 
   const outputPath = resolve(stateReal, `codex-${randomUUID()}.md`);
-  const args = buildCodexArgs(worktree, outputPath, input.role);
+  const shellHome = resolve(stateReal, `shell-home-${randomUUID()}`);
+  await mkdir(join(shellHome, 'tmp'), { recursive: true, mode: 0o700 });
+  if (process.platform !== 'win32') await chmod(shellHome, 0o700);
+  const args = buildCodexArgs(worktree, outputPath, input.role, shellHome, env.PATH ?? '/usr/bin:/bin');
   const env = isolatedEnvironment(codexHome, executable);
   const startedAt = performance.now();
   const child = Bun.spawn([executable, ...args], {
@@ -100,16 +103,16 @@ export async function runCodexStage(input: CodexRunInput): Promise<CodexRunResul
     clearTimeout(timeout);
     if (heartbeat) clearInterval(heartbeat);
     await rm(outputPath, { force: true });
+    await rm(shellHome, { recursive: true, force: true });
   }
 }
 
-export function buildCodexArgs(worktree: string, outputPath: string, role: StageRole): string[] {
+export function buildCodexArgs(worktree: string, outputPath: string, role: StageRole, shellHome = '/tmp/acs-agent-shell-home', shellPath = process.env.PATH ?? '/usr/bin:/bin'): string[] {
   const scopes = JSON.stringify([
     'packages/server/src',
     'packages/client/src',
     'packages/shared/src',
     'docs',
-    'scripts',
   ]);
   return [
     'exec',
@@ -123,11 +126,17 @@ export function buildCodexArgs(worktree: string, outputPath: string, role: Stage
     '-c', 'mcp_servers.acs_gateway.cwd=' + JSON.stringify(worktree),
     '-c', 'mcp_servers.acs_gateway.env.HARNESS_ROLE=' + JSON.stringify(role),
     '-c', 'mcp_servers.acs_gateway.env.HARNESS_FILE_SCOPES=' + JSON.stringify(scopes),
-    '-c', 'mcp_servers.acs_gateway.enabled_tools=["read_file","write_file"]',
+    '-c', 'mcp_servers.acs_gateway.enabled_tools=["read_file","write_file","run_check"]',
     '-c', 'mcp_servers.acs_gateway.required=true',
     '-c', 'mcp_servers.acs_gateway.default_tools_approval_mode="auto"',
     '-c', 'mcp_servers.acs_gateway.startup_timeout_sec=10',
     '-c', 'mcp_servers.acs_gateway.tool_timeout_sec=60',
+    '-c', 'shell_environment_policy.inherit="none"',
+    '-c', 'shell_environment_policy.set.PATH=' + JSON.stringify(shellPath),
+    '-c', 'shell_environment_policy.set.HOME=' + JSON.stringify(shellHome),
+    '-c', 'shell_environment_policy.set.TMPDIR=' + JSON.stringify(join(shellHome, 'tmp')),
+    '-c', 'shell_environment_policy.set.LANG=' + JSON.stringify(process.env.LANG ?? 'C.UTF-8'),
+    '-c', 'shell_environment_policy.set.NO_COLOR="1"',
     '--ephemeral',
     '--json',
     '--output-last-message', outputPath,
