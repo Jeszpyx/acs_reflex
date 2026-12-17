@@ -83,7 +83,8 @@ bun run agent:task accept <task-id> <worker-id> CONFIRM-CI-AND-REVIEW
 - Не используются --yolo, danger-full-access, --trust, user MCP servers или network enablement.
 - stdout/stderr агента не передаются оркестратору; сохраняется только final message с базовой redaction.
 - MCP gateway ограничивает чтение/запись 200 KiB на файл, выполняет атомарную замену, редактирует Authorization, PIN/password literal patterns и известные token patterns при чтении, отклоняет private keys, bearer/basic tokens и Authorization literals при записи; `run_check` использует sanitized env без `CODEX_HOME`, DB URLs или production credentials.
-- Результаты MCP tool calls пока не сохраняются как отдельные append-only evidence records в TaskStore; текстовый ответ агента не заменяет независимую проверку.
+- Каждый MCP tool call пишет `tool.requested` и `tool.succeeded`/`tool.denied` в append-only `harness_events`; фиксируются только role/tool/resource/outcome/timestamp, не содержимое файлов и не вывод проверок. Если журнал недоступен, gateway fail-closed и не выполняет действие.
+- Tool call intent/outcome сохраняются в append-only task event journal; stdout/stderr и содержимое файлов в журнал не записываются. Само наличие записи о tool call не заменяет проверку exit code, CI evidence или независимое ревью.
 - CODEX_HOME должен быть отдельным каталогом с правами 0700 и отдельной учётной записью Codex. Orchestrator отказывается запускать worker без явного env attestation AGENT_HARNESS_ISOLATED_OS_USER=1.
 
 ### Обязательная изоляция хоста
