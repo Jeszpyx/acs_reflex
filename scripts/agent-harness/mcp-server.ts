@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Database } from 'bun:sqlite';
 import { chmod, lstat, mkdtemp, mkdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
-import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { isAbsolute, join, relative, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import type { StageRole } from './task-store';
 import { authorizeFileAccess, type FileScope } from './file-policy';
