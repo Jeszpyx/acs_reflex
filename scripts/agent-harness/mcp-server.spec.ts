@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import { Database } from 'bun:sqlite';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -90,6 +90,7 @@ describe('ACS Agent Tool Gateway', () => {
       const task = store.create({ request: 'Test gateway audit protocol', branch: 'feat/mcp-protocol-test' });
       const stage = store.stages(task.id)[0]!;
       database.close();
+      await chmod(databasePath, 0o600);
       const serverPath = fileURLToPath(new URL('./mcp-server.ts', import.meta.url));
       const child = Bun.spawn([process.execPath, serverPath], {
         cwd: protocolRoot,
