@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import type { CursorStageRequest, CursorStageResult } from './cursor-adapter';
 import { runCursorTask } from './cursor-workflow';
 import { TaskStore } from './task-store';
+import { verifyQaWorktree } from './worktree-evidence';
 
 let base = '';
 afterEach(async () => {
@@ -124,17 +125,36 @@ describe('cursor-v1 acceptance', () => {
       await writeFile(join(state, relativePath), answer);
       const grill = store.stages(task.id).find((stage) => stage.key === 'grill')!;
       store.recordArtifact(task.id, grill.id, 'grill_answer', relativePath, createHash('sha256').update(answer).digest('hex'), 'operator');
+      // Длинная история не должна вытеснять первый ответ до составления спецификации.
+      for (let i = 0; i < 10; i++) {
+        const path = `tasks/${task.id}/note-${i}.md`;
+        await writeFile(join(state, path), 'note');
+        store.recordArtifact(task.id, grill.id, 'note', path, createHash('sha256').update('note').digest('hex'), 'operator');
+      }
       store.resumeAfterInput(task.id, 'operator');
 
       current = await runCursorTask(options);
       expect(current.status).toBe('blocked');
       expect(current.currentStage).toBe('spec_approval');
+      expect(calls.find((call) => call.stage === 'specification')?.prompt).toContain(answer);
       const specification = store.artifacts(task.id).filter((artifact) => artifact.kind === 'specification').at(-1)!;
       store.completeHumanGate(task.id, 'spec_approval', 'operator', 'APPROVE-SPEC', specification.sha256);
 
       current = await runCursorTask(options);
       expect(current.status).toBe('blocked');
       expect(current.currentStage).toBe('acceptance');
+      for (const call of calls.filter((entry) => ['review', 'security_review', 'qa'].includes(entry.stage))) {
+        expect(call.prompt).toContain('SPEC_BEGIN');
+        expect(call.prompt).toContain('FILE_SCOPE_BEGIN');
+        expect(call.prompt).toContain('red_ok exit=1 bun test packages/shared/src/sum.spec.ts');
+        expect(call.prompt).toContain('green_ok exit=0 bun test packages/shared/src/sum.spec.ts');
+      }
+      expect(store.fileOwners(task.id)).toEqual([
+        { path: 'packages/shared/src/sum.spec.ts', ownerRole: 'test_engineer' },
+        { path: 'packages/shared/src/sum.ts', ownerRole: 'implementation' },
+      ]);
+      expect(calls.find((call) => call.stage === 'test_design')?.fileScopes).toEqual(['packages/shared/src/sum.spec.ts']);
+      expect(calls.find((call) => call.stage === 'implementation')?.fileScopes).toEqual(['packages/shared/src/sum.ts']);
       expect(calls.map((call) => call.role)).toEqual([
         'explorer', 'explorer', 'explorer', 'domain_modeler', 'specifier', 'architect', 'test_engineer',
         'implementation', 'implementation', 'integration', 'reviewer', 'security_reviewer', 'qa_verifier',
@@ -154,6 +174,21 @@ describe('cursor-v1 acceptance', () => {
       expect(store.modelRuns(task.id).some((run) => run.requestedModel === 'xai/grok-4.7')).toBe(false);
 
       const qa = store.artifacts(task.id).filter((artifact) => artifact.kind === 'qa').at(-1)!;
+      const qaWorktree = store.artifacts(task.id).filter((artifact) => artifact.kind === 'qa_worktree').at(-1)!;
+      const evidence = await readFile(join(state, qaWorktree.relativePath), 'utf8');
+      await verifyQaWorktree(repo, task.branch, qa.sha256, evidence);
+      await expect(verifyQaWorktree(repo, task.branch, '0'.repeat(64), evidence)).rejects.toThrow(/does not match/);
+      const implementation = join(repo, 'packages/shared/src/sum.ts');
+      const reviewed = await readFile(implementation, 'utf8');
+      await writeFile(implementation, reviewed + '\n// Changed after QA.\n');
+      await expect(verifyQaWorktree(repo, task.branch, qa.sha256, evidence)).rejects.toThrow(/changed/);
+      await writeFile(implementation, reviewed);
+      const testPath = join(repo, 'packages/shared/src/sum.spec.ts');
+      const reviewedTest = await readFile(testPath, 'utf8');
+      await writeFile(testPath, reviewedTest + '\n// Untracked test changed after QA.\n');
+      await expect(verifyQaWorktree(repo, task.branch, qa.sha256, evidence)).rejects.toThrow(/changed/);
+      await writeFile(testPath, reviewedTest);
+      await verifyQaWorktree(repo, task.branch, qa.sha256, evidence);
       store.completeHumanGate(task.id, 'acceptance', 'operator', 'ACCEPT-RESULT', qa.sha256);
       expect(store.get(task.id)?.status).toBe('accepted');
       const event = store.events(task.id)[0]!;

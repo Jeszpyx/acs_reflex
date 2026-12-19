@@ -6,6 +6,7 @@ import { TaskStore } from './task-store';
 import { GitWorktreeManager } from './worktree-manager';
 import { FeatureOrchestrator } from './orchestrator';
 import { verifyGitHubAcceptance } from './github-evidence';
+import { verifyQaWorktree } from './worktree-evidence';
 const databasePath = resolve(process.env.AGENT_HARNESS_DB ?? '.agent-harness/state.sqlite');
 const stateDirectoryPath = resolve(process.env.AGENT_HARNESS_STATE_DIR ?? dirname(databasePath));
 if (dirname(databasePath) !== stateDirectoryPath) {
@@ -190,7 +191,12 @@ try {
     case 'approve-result': {
       const [id, actor, confirmation] = args;
       if (!id || !actor || confirmation !== 'ACCEPT-RESULT') usage();
-      store.completeHumanGate(id, 'acceptance', actor, confirmation, await latestArtifactSha(store, stateDirectoryPath, id, 'qa'));
+      const subject = await verifiedLatestArtifact(store, stateDirectoryPath, id, 'qa');
+      const evidence = await verifiedLatestArtifact(store, stateDirectoryPath, id, 'qa_worktree');
+      const task = store.get(id);
+      if (!task?.worktreePath) throw new Error('task and prepared worktree are required for acceptance');
+      await verifyQaWorktree(task.worktreePath, task.branch, subject.sha256, evidence.body);
+      store.completeHumanGate(id, 'acceptance', actor, confirmation, subject.sha256);
       console.log(JSON.stringify(store.get(id), null, 2));
       break;
     }
@@ -234,6 +240,10 @@ function gitOutput(cwd: string, args: string[]): string {
 }
 
 async function latestArtifactSha(taskStore: TaskStore, stateRoot: string, taskId: string, kind: string): Promise<string> {
+  return (await verifiedLatestArtifact(taskStore, stateRoot, taskId, kind)).sha256;
+}
+
+async function verifiedLatestArtifact(taskStore: TaskStore, stateRoot: string, taskId: string, kind: string): Promise<{ sha256: string; body: string }> {
   const artifact = taskStore.artifacts(taskId).filter((item) => item.kind === kind).at(-1);
   if (!artifact) throw new Error(`missing ${kind} artifact`);
   const full = resolve(stateRoot, artifact.relativePath);
@@ -242,7 +252,7 @@ async function latestArtifactSha(taskStore: TaskStore, stateRoot: string, taskId
   const body = await readFile(full);
   const actual = createHash('sha256').update(body).digest('hex');
   if (actual !== artifact.sha256) throw new Error('artifact bytes do not match the stored sha256');
-  return actual;
+  return { sha256: actual, body: body.toString('utf8') };
 }
 
 function usage(): never {

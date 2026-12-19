@@ -186,6 +186,14 @@ describe('адрес Contact', () => {
     expect(sipContactHost('127.0.0.1', '10.1.2.3')).toBe('127.0.0.1');
     expect(sipContactHost('0.0.0.0', '127.0.0.1')).toBe('127.0.0.1');
     expect(sipContactHost('::', '127.0.0.8')).toBe('127.0.0.1');
-    expect(sipContactHost('0.0.0.0', '10.9.9.9')).toBeString();
+  });
+
+  it('выбирает IPv4 в подсети терминала независимо от интерфейсов машины тестирования', () => {
+    const interfaces = () => ({
+      eth0: [{ family: 'IPv4' as const, internal: false, address: '10.9.9.1' }],
+      eth1: [{ family: 'IPv4' as const, internal: false, address: '192.168.10.5' }],
+    });
+    expect(sipContactHost('0.0.0.0', '10.9.9.9', interfaces)).toBe('10.9.9.1');
+    expect(sipContactHost('0.0.0.0', '10.9.9.9', () => ({}))).toBe('127.0.0.1');
   });
 });

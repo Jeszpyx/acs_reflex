@@ -1,8 +1,20 @@
+import { SPEC_HEADINGS, specificationIsComplete } from './stage-protocol';
 import { describe, expect, it } from 'bun:test';
 import { Database } from 'bun:sqlite';
+import { classifyTestRun } from './tdd-runner';
 import { TaskStore } from './task-store';
 
 describe('cursor-v1 workflow contract', () => {
+  it('requires at least one passing test for GREEN', () => {
+    expect(classifyTestRun('green', 0, ' 0 pass\n 1 skip')).toBe('green_failed');
+    expect(classifyTestRun('green', 0, ' 10 pass\n 0 fail')).toBe('green_ok');
+  });
+
+  it('rejects empty spec sections', () => {
+    const body = ['SPEC_BEGIN', ...SPEC_HEADINGS, 'SPEC_END'].join('\n');
+    expect(specificationIsComplete(body)).toBe(false);
+  });
+
   it('creates the human-gated stage graph and refuses a second active task', () => {
     const db = new Database(':memory:');
     const store = new TaskStore(db);

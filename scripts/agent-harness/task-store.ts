@@ -756,14 +756,15 @@ export class TaskStore {
     });
   }
 
-  replaceFileOwners(taskId: string, paths: readonly string[], ownerRole: StageRole, actor = 'orchestrator', now = new Date()): void {
-    if (!ROLE_SET[ownerRole]) throw new Error('file owner role is unknown');
+  replaceFileOwners(taskId: string, paths: readonly string[], ownerRole: StageRole | ((path: string) => StageRole), actor = 'orchestrator', now = new Date()): void {
     this.transaction(() => {
       const task = this.db.query('SELECT 1 AS yes FROM harness_tasks WHERE id = ?').get(taskId) as { yes: number } | null;
       if (!task) throw new Error('task not found');
       this.db.query('DELETE FROM harness_file_owners WHERE task_id = ?').run(taskId);
       for (const path of paths) {
-        this.db.query('INSERT INTO harness_file_owners (task_id, path, owner_role) VALUES (?, ?, ?)').run(taskId, path, ownerRole);
+        const role = typeof ownerRole === 'function' ? ownerRole(path) : ownerRole;
+        if (!ROLE_SET[role]) throw new Error('file owner role is unknown');
+        this.db.query('INSERT INTO harness_file_owners (task_id, path, owner_role) VALUES (?, ?, ?)').run(taskId, path, role);
       }
       this.event(taskId, null, 'files.ownershipReplaced', actor, null, String(paths.length), null, now.toISOString());
     });

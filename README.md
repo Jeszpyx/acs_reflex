@@ -48,7 +48,7 @@ docs/         документация — ниже
 | [docs/PATTERNS.md](docs/PATTERNS.md) | Образцы кода: модуль, ошибки, транзакции, тесты, экран |
 | [docs/DEV_GUIDE.md](docs/DEV_GUIDE.md) | Запуск, тесты, миграции, переменные окружения, ловушки |
 | [docs/ui/DESIGN.md](docs/ui/DESIGN.md) | Дизайн-система интерфейса |
-| [docs/adr/](docs/adr/README.md) | Архитектурные решения (24 ADR) |
+| [docs/adr/](docs/adr/README.md) | Архитектурные решения проекта |
 | [docs/plan/](docs/plan/README.md) | План: решения с обоснованиями, фазы, приёмка, риски; [статус](docs/plan/PROGRESS.md) |
 | [docs/licensing.md](docs/licensing.md) | Выпуск лицензионных ключей, смена оборудования |
 | [docs/production.md](docs/production.md) | Подготовка партии устройств: эталонный образ, фабричная активация, сеть |

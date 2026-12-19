@@ -13,7 +13,7 @@ Durable task state, Codex adapter, worktrees и MCP gateway уже реализ�
 ## Решение
 
 Один `TaskStore`. Workflow `legacy` не меняется. Workflow `cursor-v1` добавляет человеческие ворота и детерминированные стадии тестов.
-Модели задаются в `scripts/agent-harness/model-config.ts`: оркестратор `grok-4.7-high`, субагенты `auto`.
+Модели задаются в `scripts/agent-harness/model-config.ts`. Не фиксируем их ID в ADR: фактическая доступность определяется каталогом CLI, а модель этапа — конфигурацией конкретной роли.
 Cursor CLI запускается в `--mode ask` без `--force`/`--yolo`. Запись файла делает orchestrator после `authorizeFileAccess`.
 Фактическая модель сохраняется только из JSON CLI. IDE-чат репозиторий не переключает.
 

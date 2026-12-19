@@ -91,7 +91,7 @@ export async function runCursorStage(input: CursorStageRequest): Promise<CursorS
     env: sanitizedEnv(),
     stdin: 'ignore',
     stdout: 'pipe',
-    stderr: 'pipe',
+    stderr: 'ignore',
   });
   let leaseLost = false;
   let timedOut = false;

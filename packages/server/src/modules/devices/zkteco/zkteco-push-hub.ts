@@ -196,7 +196,7 @@ export class ZktecoPushHub {
     if (!device) return null;
     if (driverOf(device) !== 'zkteco') return null;
     if (!device.enabled) return null;
-    this.snByDeviceId.set(device.id, trimmed);
+    this.bindSerial(device.id, trimmed);
     return device;
   }
 
@@ -204,7 +204,10 @@ export class ZktecoPushHub {
   bindSerial(deviceId: string, serialNumber: string): void {
     const sn = serialNumber.trim();
     const previous = this.snByDeviceId.get(deviceId);
-    if (previous && previous !== sn) this.bySn.delete(previous);
+    if (previous && previous !== sn) this.unbindDevice(deviceId);
+    if (!sn) return;
+    const owner = this.bySn.get(sn)?.deviceId;
+    if (owner && owner !== deviceId) this.unbindDevice(owner);
     this.snByDeviceId.set(deviceId, sn);
     if (!this.bySn.has(sn)) {
       // lastSeenAt=0: без реального Push не считаем online (isFresh = false).
@@ -213,6 +216,13 @@ export class ZktecoPushHub {
       this.bySn.set(sn, session);
     } else {
       this.bySn.get(sn)!.deviceId = deviceId;
+    }
+  }
+
+  /** Удалённые и отключённые терминалы больше не участвуют в очереди. */
+  retainOnly(ids: ReadonlySet<string>): void {
+    for (const id of this.snByDeviceId.keys()) {
+      if (!ids.has(id)) this.unbindDevice(id);
     }
   }
 
@@ -229,14 +239,9 @@ export class ZktecoPushHub {
   }
 
   private touch(device: RuntimeDevice, sn: string): Session {
-    let session = this.bySn.get(sn);
-    if (!session) {
-      session = this.createSession(device.id, sn);
-      this.bySn.set(sn, session);
-    }
-    session.deviceId = device.id;
+    this.bindSerial(device.id, sn);
+    const session = this.bySn.get(sn.trim())!;
     session.lastSeenAt = Date.now();
-    this.snByDeviceId.set(device.id, sn);
     return session;
   }
 

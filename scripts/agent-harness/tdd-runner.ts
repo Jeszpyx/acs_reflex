@@ -12,7 +12,7 @@ export function classifyTestRun(expectation: 'red' | 'green', exitCode: number, 
     if (!failedAssertion || startupError) return 'red_invalid';
     return 'red_ok';
   }
-  if (exitCode === 0 && !failedAssertion && /\d+\s+pass/.test(output) && !startupError) return 'green_ok';
+  if (exitCode === 0 && !failedAssertion && /\b[1-9]\d*\s+pass\b/.test(output) && !startupError) return 'green_ok';
   return 'green_failed';
 }
 

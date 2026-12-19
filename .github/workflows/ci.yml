@@ -51,6 +51,9 @@ jobs:
       - name: Тесты проверки локализации
         run: bun test scripts/check-ui-localization.spec.ts
 
+      - name: Ссылки документации
+        run: bun run docs:check
+
       - name: Типы Agent Harness
         run: bun run agent:task:typecheck
 

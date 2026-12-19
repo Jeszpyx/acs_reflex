@@ -217,7 +217,9 @@ export function addressOf(device: Pick<Device, 'host' | 'port'>): string {
  * the key is compared, never shown, but there is no reason to keep secrets in it.
  */
 export function connectionKey(device: DeviceConnectionFields): string {
+  // Для Push номер задаёт соединение. ISAPI узнаёт его при первом опросе, без смены параметров связи.
+  if (driverOf(device) === 'zkteco') return 'zkteco|' + (device.serialNumber?.trim() ?? '');
   const pem = device.tlsCertificatePem === null ? '' : createHash('sha256').update(device.tlsCertificatePem).digest('hex');
   const nonce = device.passwordNonce === null ? '' : Buffer.from(device.passwordNonce).toString('hex');
-  return [device.scheme, device.host, device.port, device.login, nonce, device.passwordKeyId, pem, device.serialNumber ?? ''].join('|');
+  return [device.scheme, device.host, device.port, device.login, nonce, device.passwordKeyId, pem].join('|');
 }

@@ -88,8 +88,20 @@ export function parseFileWrites(message: string): Array<{ path: string; content:
 export function specificationIsComplete(message: string): boolean {
   const body = parseMarkedBlock(message, 'SPEC_BEGIN', 'SPEC_END');
   if (!body) return false;
-  const headings = new Set(body.split('\n').map((line) => line.trim()));
-  return SPEC_HEADINGS.every((heading) => headings.has(heading));
+  // Заголовки без содержимого не дают проверяемого задания.
+  const sections = new Map<string, boolean>();
+  let heading = '';
+  for (const raw of body.split('\n')) {
+    const line = raw.trim();
+    if (line.startsWith('## ')) {
+      if (sections.has(line)) return false;
+      heading = line;
+      sections.set(line, false);
+    } else if (line && heading) {
+      sections.set(heading, true);
+    }
+  }
+  return SPEC_HEADINGS.every((name) => sections.get(name) === true);
 }
 
 export function domainModelIsComplete(message: string): boolean {

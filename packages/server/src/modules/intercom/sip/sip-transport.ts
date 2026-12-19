@@ -1,5 +1,5 @@
 import { createSocket, type Socket } from 'node:dgram';
-import { networkInterfaces } from 'node:os';
+import { networkInterfaces, type NetworkInterfaceInfo } from 'node:os';
 import type { SipClock } from './sip-clock';
 import type { SipPeer } from './sip-message';
 
@@ -14,16 +14,18 @@ interface Bucket {
   at: number;
 }
 
+type InterfaceAddresses = Record<string, Pick<NetworkInterfaceInfo, 'family' | 'internal' | 'address'>[] | undefined>;
+
 /**
  * Адрес в Contact и Via, когда сокет слушает все интерфейсы.
  * Петля — 127.0.0.1; иначе свой адрес в той же подсети, что и терминал.
  */
-export function sipContactHost(bind: string, peer: string): string {
+export function sipContactHost(bind: string, peer: string, interfaces: () => InterfaceAddresses = networkInterfaces): string {
   if (bind !== '0.0.0.0' && bind !== '::') return bind;
   if (peer.startsWith('127.')) return '127.0.0.1';
   const prefix = `${peer.split('.').slice(0, 3).join('.')}.`;
   let fallback = '127.0.0.1';
-  for (const list of Object.values(networkInterfaces())) {
+  for (const list of Object.values(interfaces())) {
     for (const item of list ?? []) {
       if (item.family !== 'IPv4' || item.internal) continue;
       fallback = item.address;

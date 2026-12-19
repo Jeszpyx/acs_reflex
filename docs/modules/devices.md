@@ -1,4 +1,4 @@
-# Модуль devices — терминалы ISAPI
+# Модуль devices — терминалы ISAPI и ZKTeco Push
 
 Связь с терминалами распознавания лиц, приём их событий, синхронизация сотрудников и групп доступа, настройки и
 управление дверью, поиск, добавление и принятие терминалов, размещение двери на территории. Поддерживаемое железо —
@@ -7,6 +7,10 @@ iFlow F-KD-3323PMC (Hikvision-совместимый, прошивка V4.48.40)
 [stage2-devices.md](../plan/stage2-devices.md), образцы ответов — [docs/iflow/recon/](../iflow/recon/F-KD-3323PMC-V4.48.40/README.md),
 справочник ISAPI — [docs/iflow/](../iflow/). Правила для кода — [modules/devices/AGENTS.md](../../packages/server/src/modules/devices/AGENTS.md).
 
+Для ISAPI серийный номер, полученный при первом опросе, не меняет ключ подключения. Для ZKTeco Push
+он определяет сессию. При смене владельца номера, удалении или отключении устройства очередь прежней
+сессии завершается с ошибкой. Новое устройство подтверждает доступность своим первым запросом.
+
 ## Код
 
 `packages/server/src/modules/devices/` (~90 файлов), классы по папкам — [structure](devices/structure.md#структура).
@@ -14,7 +18,8 @@ iFlow F-KD-3323PMC (Hikvision-совместимый, прошивка V4.48.40)
 | Каталог | Что |
 |---|---|
 | `isapi/` | транспорт ISAPI: digest, ошибки, XML, multipart, время |
-| `driver/` | драйвер терминала (`IsapiDriver`, `InMemoryDriver`) |
+| `driver/` | драйвер терминала (`IsapiDriver`, `ZktecoDriver`, `InMemoryDriver`) |
+| `zkteco/` | ZKTeco Push, очередь команд и приём запросов — [ADR-0053](../adr/0053-zkteco-push-speedface-v5l.md) |
 | `runtime/` | супервизор, очереди устройств, семафоры, часы |
 | `connection/` | связь, проверка связи, capabilities, разрешённые сети |
 | `credentials/` | шифрование пароля устройства |

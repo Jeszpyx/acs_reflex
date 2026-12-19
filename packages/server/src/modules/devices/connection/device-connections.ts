@@ -151,6 +151,7 @@ export class DeviceConnections {
     const ids = new Set(devices.map((device) => device.id));
     for (const id of this.entries.keys()) if (!ids.has(id)) this.entries.delete(id);
     this.clients.retainOnly(ids);
+    this.zktecoPush.retainOnly(new Set(devices.filter((device) => driverOf(device) === 'zkteco').map((device) => device.id)));
     this.clocks.retainOnly(ids);
 
     for (const device of devices) this.maintainOne(device, now);

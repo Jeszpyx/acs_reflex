@@ -213,7 +213,8 @@ bun run ui:check -- --headed                       # видимый браузе
 ## Переменные окружения
 
 Проверяются Zod при старте (`packages/server/src/config/env.schema.ts`); ошибка — сразу и обо всех переменных.
-Шаблоны: [`.env.example`](../.env.example) (разработка), [`deploy/production.env`](../deploy/production.env).
+Для разработки — [`.env.example`](../.env.example). Для сборки образа заранее проверь наличие локальных шаблонов
+`deploy/production.env` и `deploy/postgres.env` (оба игнорируются Git). См. [подготовку устройства](production.md).
 
 | Переменная | Формат / умолчание | Назначение |
 |---|---|---|

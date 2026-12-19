@@ -57,7 +57,7 @@ describe('Cursor hook policy', () => {
     child.stdin.write(JSON.stringify({ command: 'git merge main', cwd: process.cwd(), sandbox: false }));
     child.stdin.end();
     const [exitCode, stdout] = await Promise.all([child.exited, new Response(child.stdout).text()]);
-    expect(exitCode).toBe(0);
+    expect(exitCode).toBe(2);
     expect(JSON.parse(stdout).permission).toBe('deny');
   });
 
